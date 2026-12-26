@@ -1,0 +1,162 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-26T11:56:40Z",
+    "source": "World Bank World Development Indicators (WDI) API v2",
+    "license": "CC BY 4.0",
+    "url": "https://data.worldbank.org/indicator/",
+    "indicators": {
+      "cbr": {
+        "code": "SP.DYN.CBRT.IN",
+        "label": "Birth rate, crude (per 1,000 people)",
+        "primarySource": "UN World Population Prospects"
+      },
+      "cdr": {
+        "code": "SP.DYN.CDRT.IN",
+        "label": "Death rate, crude (per 1,000 people)",
+        "primarySource": "UN World Population Prospects"
+      },
+      "internetPct": {
+        "code": "IT.NET.USER.ZS",
+        "label": "Individuals using the Internet (% of population)",
+        "primarySource": "ITU World Telecommunication/ICT Indicators"
+      },
+      "employmentPct": {
+        "code": "SL.EMP.TOTL.SP.ZS",
+        "label": "Employment to population ratio, 15+ (% modeled ILO estimate)",
+        "primarySource": "ILOSTAT"
+      },
+      "pop0to14Pct": {
+        "code": "SP.POP.0014.TO.ZS",
+        "label": "Population ages 0-14 (% of total population)",
+        "primarySource": "UN World Population Prospects"
+      }
+    },
+    "aliases": {
+      "KOS": "XKX",
+      "SOL": "SOM",
+      "CYN": "CYP",
+      "ALA": "FIN",
+      "NFK": "AUS",
+      "IOA": "AUS",
+      "GGY": "GBR",
+      "JEY": "GBR",
+      "IMN": "GBR",
+      "BLM": "FRA",
+      "MAF": "FRA",
+      "SPM": "FRA",
+      "WLF": "FRA",
+      "SHN": "GBR",
+      "PCN": "GBR",
+      "FLK": "GBR",
+      "MSR": "GBR",
+      "AIA": "GBR",
+      "NIU": "NZL",
+      "COK": "NZL",
+      "VAT": "ITA",
+      "MCO": "FRA",
+      "AND": "ESP",
+      "SMR": "ITA",
+      "LIE": "CHE",
+      "TWN": "CHN"
+    },
+    "note": "Each country stores its latest non-empty observation (mrnev=1). Non-ISO or unmeasured territories fall back to the mapped alias/parent territory or World (WLD) aggregate, recorded in fallbackFrom. Note: Taiwan (TWN) is not separately reported in World Bank WDI and falls back to CHN."
+  },
+  "world": {
+    "cbr": 16.272,
+    "cbrYear": 2024,
+    "cdr": 7.551,
+    "cdrYear": 2024,
+    "internetPct": 74.1,
+    "internetYear": 2025,
+    "employmentPct": 58.058,
+    "employmentYear": 2025,
+    "pop0to14Pct": 24.408,
+    "pop0to14Year": 2025
+  },
+  "countries": {
+    "AUS": {
+      "cbr": 10.7,
+      "cbrYear": 2024,
+      "cdr": 6.884,
+      "cdrYear": 2024,
+      "internetPct": 96.131,
+      "internetYear": 2024,
+      "employmentPct": 63.816,
+      "employmentYear": 2025,
+      "pop0to14Pct": 17.68,
+      "pop0to14Year": 2025
+    },
+    "CHN": {
+      "cbr": 6.77,
+      "cbrYear": 2024,
+      "cdr": 7.76,
+      "cdrYear": 2024,
+      "internetPct": 91.8,
+      "internetYear": 2025,
+      "employmentPct": 61.572,
+      "employmentYear": 2025,
+      "pop0to14Pct": 15.407,
+      "pop0to14Year": 2025
+    },
+    "JPN": {
+      "cbr": 5.7,
+      "cbrYear": 2024,
+      "cdr": 13.3,
+      "cdrYear": 2024,
+      "internetPct": 85.542,
+      "internetYear": 2024,
+      "employmentPct": 61.893,
+      "employmentYear": 2025,
+      "pop0to14Pct": 11.238,
+      "pop0to14Year": 2025
+    },
+    "NGA": {
+      "cbr": 32.493,
+      "cbrYear": 2024,
+      "cdr": 11.641,
+      "cdrYear": 2024,
+      "internetPct": 41.211,
+      "internetYear": 2024,
+      "employmentPct": 79.988,
+      "employmentYear": 2025,
+      "pop0to14Pct": 40.52,
+      "pop0to14Year": 2025
+    },
+    "NOR": {
+      "cbr": 9.7,
+      "cbrYear": 2024,
+      "cdr": 7.9,
+      "cdrYear": 2024,
+      "internetPct": 99.0,
+      "internetYear": 2024,
+      "employmentPct": 62.564,
+      "employmentYear": 2025,
+      "pop0to14Pct": 15.924,
+      "pop0to14Year": 2025
+    },
+    "RUS": {
+      "cbr": 8.4,
+      "cbrYear": 2024,
+      "cdr": 12.4,
+      "cdrYear": 2024,
+      "internetPct": 95.566,
+      "internetYear": 2025,
+      "employmentPct": 59.809,
+      "employmentYear": 2025,
+      "pop0to14Pct": 17.027,
+      "pop0to14Year": 2025
+    },
+    "USA": {
+      "cbr": 10.6,
+      "cbrYear": 2024,
+      "cdr": 9.0,
+      "cdrYear": 2024,
+      "internetPct": 94.694,
+      "internetYear": 2024,
+      "employmentPct": 59.114,
+      "employmentYear": 2025,
+      "pop0to14Pct": 17.099,
+      "pop0to14Year": 2025
+    }
+  }
+}

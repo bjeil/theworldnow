@@ -1,22 +1,21 @@
 # Performance
 
-Budget from the idea: a few thousand regions (country × tzid) × ~30 activities is under 100,000
-operations per tick, so per-second updates — and even 10×/s for smooth animation — are free in JS,
-also with a country filter active. Even 64,800 one-degree cells would fit in a Web Worker.
+## Optimizations
 
-## Implementation
+- **Cleaned region table:** Merging 625 foreign-timezone border slivers reduced the runtime region count from **1,131 → 445 regions** (preserving all 240 countries and exact world population), cutting per-tick work by ~60%.
+- **Cached timezone math:** `src/lib/model.ts` caches IANA offset, local calendar date, weekday, DST status, and local midnight UTC per `(tzid, minuteBucket)` instead of invoking `Intl.DateTimeFormat.formatToParts` on every region every 100 ms.
+- **Single-pass 1 Hz worker:** `src/lib/worker.ts` computes world and selected country in a single `tickPair()` call once per second (or immediately on selection/scrubber change) and strips `byCountry` maps for non-selected activities before `postMessage`.
+- **Code-split lazy map:** `WorldMap.svelte` and `world-atlas/countries-50m.json` are loaded via dynamic `import()`, keeping the initial application JS bundle lean and removing Leaflet entirely.
+- **Reduced DOM churn:** The interface updates at 1 Hz rather than 10 Hz, with `aria-live` announcing only user-initiated navigation/selection changes.
 
-- The tick runs in a **Web Worker** (`src/lib/worker.ts`); the UI receives `{world, result}`
-  messages every 100 ms and renders from `requestAnimationFrame`/store updates. If `Worker` is
-  unavailable, the store falls back to running the tick on the main thread.
-- The model loads the static JSON once (`regions.json` 140 KB, `activities.json` 23 KB,
-  `curves.json` 16 KB); `Intl.DateTimeFormat` formatters are cached per tzid; curve lookups are
-  cached per (activity, iso3).
-- The map heatmap refreshes at 1 Hz, the counter grid at 10 Hz.
+## Benchmark
 
-## Measured
+`src/lib/perf.test.ts` benchmarks 50 single-pass `tickPair` calls over the full cleaned dataset (445 regions × 48 activities, alternating world and USA-filtered) and asserts the average is under **50 ms**.
 
-`src/lib/perf.test.ts` runs 50 ticks over the full dataset (1034 regions × 42 activities, world +
-USA-filtered) in CI and asserts the average tick is under 100 ms. Measured in the sandbox:
-**12.5 ms average per tick** (1034 regions × 42 activities ≈ 43k region-activity operations/tick),
-so 10 Hz updates are comfortable even on modest hardware.
+Measured:
+
+- Single-pass `tickPair` average: **15.09 ms** (445 regions × 48 activities)
+- Initial JS bundle: **112.05 kB** (`40.76 kB` gzip), down from 981 kB (`306 kB` gzip)
+- Lazy-loaded `WorldMap` chunk: **49.34 kB** (`19.52 kB` gzip)
+- Lazy-loaded `countries-50m` chunk: **756.54 kB** (`233.04 kB` gzip)
+- Web Worker bundle: **12.93 kB**

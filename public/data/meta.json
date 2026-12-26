@@ -1,5 +1,19 @@
 {
   "populationYear": 2026,
-  "worldPopulation": 8302843094,
-  "regions": 1131
+  "worldPopulation": 8302843090,
+  "regions": 445,
+  "countries": 240,
+  "populationBaseline": "JRC GHSL E2020 (R2023A, 30ss) raster scaled per country to UN WPP 2024 Medium (2026 projection)",
+  "countryPolygons": "Natural Earth 50m (commit 9380cca)",
+  "timezonePolygons": "timezone-boundary-builder 2024a filtered to IANA zone.tab/zone1970.tab",
+  "sliversMerged": 625,
+  "adultPopFallbacks": {
+    "ALA": "World Bank WDI pop0to14Pct (2025) + FIN sex split",
+    "CYN": "World Bank WDI pop0to14Pct (2025) + CYP sex split",
+    "IOA": "World Bank WDI pop0to14Pct (2025) + AUS sex split",
+    "KAS": "World 15+ ratio fallback",
+    "KOS": "World Bank WDI pop0to14Pct (2025) + SRB sex split",
+    "NFK": "World Bank WDI pop0to14Pct (2025) + AUS sex split",
+    "SOL": "World Bank WDI pop0to14Pct (2025) + SOM sex split"
+  }
 }

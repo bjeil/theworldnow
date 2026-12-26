@@ -1,0 +1,40 @@
+{
+  "note": "Curves are 24-point normalized weekday/weekend hourly profiles (sum = 24). Sleep profiles are calibrated to published time-use survey shapes (~90% asleep at night, ~4% midday). Cluster overrides approximate regional meal/work/sleep schedules from published OECD/HETUS/ATUS/STUL/NSO summaries; remaining countries fall back to _default.",
+  "defaultFallback": "_default",
+  "calibratedCountries": {
+    "ARG": "Southern Europe & late-dinner cluster (HETUS / OECD summary timing)",
+    "AUT": "Western & Central Europe (HETUS / OECD summary timing)",
+    "BEL": "Western & Central Europe (HETUS / OECD summary timing)",
+    "CAN": "North America (BLS ATUS / StatCan summary timing)",
+    "CHE": "Western & Central Europe (HETUS / OECD summary timing)",
+    "CHN": "China (National Time Use Survey summary timing)",
+    "CZE": "Western & Central Europe (HETUS / OECD summary timing)",
+    "DEU": "Western & Central Europe (HETUS / OECD summary timing)",
+    "DNK": "Nordic cluster (HETUS / Statistics Norway / OECD summary timing)",
+    "ESP": "Southern Europe & late-dinner cluster (HETUS / OECD summary timing)",
+    "FIN": "Nordic cluster (HETUS / Statistics Norway / OECD summary timing)",
+    "FRA": "Western & Central Europe (HETUS / OECD summary timing)",
+    "GBR": "Western & Central Europe (HETUS / OECD summary timing)",
+    "GRC": "Southern Europe & late-dinner cluster (HETUS / OECD summary timing)",
+    "IND": "India (NSO Time Use Survey summary timing)",
+    "IRL": "Western & Central Europe (HETUS / OECD summary timing)",
+    "ISL": "Nordic cluster (HETUS / Statistics Norway / OECD summary timing)",
+    "ITA": "Southern Europe & late-dinner cluster (HETUS / OECD summary timing)",
+    "JPN": "Japan & South Korea (STUL / KOSTAT summary timing)",
+    "KOR": "Japan & South Korea (STUL / KOSTAT summary timing)",
+    "NLD": "Western & Central Europe (HETUS / OECD summary timing)",
+    "NOR": "Nordic cluster (HETUS / Statistics Norway / OECD summary timing)",
+    "POL": "Western & Central Europe (HETUS / OECD summary timing)",
+    "PRT": "Southern Europe & late-dinner cluster (HETUS / OECD summary timing)",
+    "SWE": "Nordic cluster (HETUS / Statistics Norway / OECD summary timing)",
+    "USA": "North America (BLS ATUS / StatCan summary timing)"
+  },
+  "calibratedActivities": [
+    "sleeping",
+    "eating",
+    "cooking",
+    "working",
+    "online",
+    "in-school"
+  ]
+}

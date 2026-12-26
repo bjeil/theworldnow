@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "generatedAt": "2026-12-26T11:56:41Z",
+    "note": "Global indicators that are not disaggregated by country or time zone. Observed values show their measurement period explicitly; extrapolated rates accumulate from 00:00 UTC."
+  },
+  "indicators": {
+    "atmospheric-co2": {
+      "value": 429.18,
+      "deseasonalized": 431.13,
+      "unit": "ppm",
+      "observedDate": "2026-11",
+      "estimationType": "observed",
+      "source": "NOAA Global Monitoring Laboratory (Mauna Loa Observatory)",
+      "url": "https://gml.noaa.gov/ccgg/trends/",
+      "license": "Public Domain (US Government)",
+      "note": "Monthly mean mole fraction of atmospheric CO2 at Mauna Loa (2026-11); deseasonalized trend: 431.13 ppm. Updates monthly."
+    },
+    "co2-emissions": {
+      "value": 1185.1344842446827,
+      "annualTotalTonnes": 37400000000.0,
+      "unit": "tonnes CO2",
+      "observedDate": "2024",
+      "estimationType": "extrapolated",
+      "source": "Global Carbon Budget 2024 (Friedlingstein et al., ESSD)",
+      "url": "https://globalcarbonbudget.org/",
+      "license": "CC BY 4.0",
+      "note": "2024 projected global fossil CO2 emissions of 37.4 GtCO2/year (~1,185 tonnes CO2/second, excluding cement carbonation sink and land-use change). Extrapolated uniformly from 00:00 UTC."
+    },
+    "lightning": {
+      "value": 44.0,
+      "unit": "flashes",
+      "observedDate": "1995-2014 climatology",
+      "estimationType": "modelled",
+      "source": "NASA LIS/OTD Satellite Lightning Climatology (Christian et al. 2003; Cecil et al. 2014)",
+      "url": "https://ghrc.nsstc.nasa.gov/lightning/",
+      "license": "Public Domain (NASA)",
+      "note": "Long-term mean global lightning flash rate (~44 flashes/second, ~1.4 billion/year) measured from orbit by NASA Optical Transient Detector (OTD) and Lightning Imaging Sensor (LIS). Actual instant rate varies strongly with time of day and season."
+    }
+  }
+}

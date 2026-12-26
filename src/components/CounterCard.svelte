@@ -1,91 +1,117 @@
 <script lang="ts">
   import type { Activity, ActivityTick } from "../lib/model";
-  import { fmtBig, fmtPct, fmtRate } from "../lib/format";
+  import { fmtBig, fmtPct, fmtPersonHours, fmtRate, fmtSignedRate } from "../lib/format";
   import { en } from "../lib/i18n";
+  import Icon from "./Icon.svelte";
 
   let {
     activity,
     value,
-    worldValue,
+    population,
     share,
-    top10,
-    open,
-    onToggle,
+    selected,
+    compact = false,
+    onSelect,
   }: {
     activity: Activity;
     value: ActivityTick | undefined;
-    worldValue: ActivityTick | undefined;
+    population: number;
     share: number | null;
-    top10: { name: string; rate: number }[];
-    open: boolean;
-    onToggle: () => void;
+    selected: boolean;
+    compact?: boolean;
+    onSelect: () => void;
   } = $props();
 
   const d = en;
+
+  let primaryText = $derived.by(() => {
+    if (!value) return "—";
+    if (activity.kind === "observation") {
+      return value.stock !== null ? `${value.stock.toFixed(2)}` : "—";
+    }
+    if (activity.displayMode === "rate-only" || activity.displayMode === "rate") {
+      return value.rate !== null ? `${fmtRate(value.rate)}` : "—";
+    }
+    return value.stock !== null ? fmtBig(value.stock) : "—";
+  });
+
+  let primaryUnit = $derived.by(() => {
+    if (activity.kind === "observation") return activity.unit;
+    if (activity.displayMode === "rate-only" || activity.displayMode === "rate") {
+      return `${activity.unit}/s`;
+    }
+    return activity.unit;
+  });
+
+  let secondaryText = $derived.by(() => {
+    if (!value) return "";
+    if (activity.kind === "observation") {
+      return `${d.observedPrefix} ${value.observedDate ?? ""}`;
+    }
+    if (activity.kind === "state") {
+      const pct = population > 0 && value.stock !== null ? fmtPct(value.stock / population) : null;
+      const parts: string[] = [];
+      if (pct) parts.push(`${pct} ${d.ofPop}`);
+      if (value.netChangePerSec !== null && !compact) {
+        parts.push(`${fmtSignedRate(value.netChangePerSec)}`);
+      }
+      if (!compact && value.soFarToday !== null) {
+        parts.push(`${fmtPersonHours(value.soFarToday)} ${d.today}`);
+      }
+      return parts.join(" · ");
+    }
+    const parts: string[] = [];
+    if (activity.displayMode === "rate" && value.stock !== null && !compact) {
+      parts.push(`${fmtBig(value.stock)} ${d.rightNow}`);
+    }
+    if (value.soFarToday !== null) {
+      parts.push(`${fmtBig(value.soFarToday)} ${d.today}`);
+    }
+    if (share !== null && !compact) {
+      parts.push(`${fmtPct(share)} ${d.ofWorld}`);
+    }
+    return parts.join(" · ");
+  });
 </script>
 
-<div class="wrap">
-  <button class="card" class:open aria-expanded={open} onclick={onToggle}>
-    <span class="label">{activity.label}</span>
-    {#if activity.ratePrimary}
-      <span class="stock">{fmtRate(value?.rate ?? 0)} /s</span>
-      <span class="sub">
-        {fmtBig(value?.stock ?? 0)} right now · {fmtBig(value?.soFarToday ?? 0)}
-        {d.today}{#if share !== null}
-          · {fmtPct(share)} {d.ofWorld}{/if}
-      </span>
-    {:else}
-      <span class="stock">{fmtBig(value?.stock ?? 0)}</span>
-      <span class="sub">
-        {fmtRate(value?.rate ?? 0)} /s · {fmtBig(value?.soFarToday ?? 0)}
-        {d.today}{#if share !== null}
-          · {fmtPct(share)} {d.ofWorld}{/if}
+<button
+  class="card"
+  class:selected
+  class:compact
+  data-group={activity.group}
+  aria-pressed={selected}
+  onclick={onSelect}
+>
+  <div class="card-head">
+    <span class="label-wrap">
+      <span class="icon-dot"><Icon name={activity.group} size={compact ? 14 : 15} /></span>
+      <span class="label">{activity.label}</span>
+    </span>
+    {#if !compact}
+      <span
+        class="conf conf-{activity.confidence.toLowerCase()}"
+        title="{d.estimationLabels[activity.estimationType]} · {d.confidenceLabels[
+          activity.confidence
+        ]}"
+      >
+        {activity.kind === "observation" ? "OBS" : activity.confidence}
       </span>
     {/if}
-  </button>
-  {#if open}
-    <div class="popover">
-      <strong>{d.howCalculated}</strong>
-      <p>{activity.explanation}</p>
-      <strong>{d.howEstimated}</strong>
-      <code>{activity.formula}</code>
-      <em>{d.estimateNote}</em>
-      {#if share !== null}
-        <span
-          >{activity.label} in the selected country is {fmtPct(share)} of the world total ({fmtRate(
-            worldValue?.rate ?? 0,
-          )}/s worldwide).</span
-        >
-      {/if}
-      {#if top10.length > 0}
-        <strong>{d.top10}</strong>
-        <ol>
-          {#each top10 as t (t.name)}
-            <li>{t.name}: {fmtRate(t.rate)} /s</li>
-          {/each}
-        </ol>
-      {/if}
-      <strong>{d.sources}</strong>
-      <ul>
-        {#each activity.sources as s (s.url)}
-          <li><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>
-        {/each}
-      </ul>
-    </div>
-  {/if}
-</div>
+  </div>
+  <div class="primary-row">
+    <span class="primary">{primaryText}</span>
+    <span class="unit">{primaryUnit}</span>
+  </div>
+  <div class="secondary">{secondaryText}</div>
+</button>
 
 <style>
-  .wrap {
-    position: relative;
-  }
-
   .card {
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
     width: 100%;
-    padding: 1rem;
+    padding: 0.85rem 0.9rem;
     border: 1px solid var(--border);
     border-radius: 0.75rem;
     background: var(--card-bg);
@@ -93,57 +119,110 @@
     text-align: left;
     cursor: pointer;
     font: inherit;
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
   }
 
-  .card:hover,
-  .card.open {
+  .card.compact {
+    padding: 0.65rem 0.8rem;
+    gap: 0.2rem;
+  }
+
+  .card:hover {
     border-color: var(--accent);
+    background: var(--hover-bg);
+  }
+
+  .card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+  }
+
+  .label-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .icon-dot {
+    color: var(--accent);
+    display: inline-flex;
+    flex-shrink: 0;
   }
 
   .label {
     color: var(--muted);
-    font-size: 0.85rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .stock {
-    font-size: 1.6rem;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-  }
-
-  .sub {
+  .conf {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 0.1rem 0.34rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    letter-spacing: 0.02em;
   }
 
-  .popover {
-    position: absolute;
-    z-index: 1100;
-    top: 100%;
-    left: 0;
-    width: 20rem;
-    max-width: 80vw;
+  .conf-a {
+    color: var(--conf-a);
+    border-color: var(--conf-a);
+  }
+
+  .conf-b {
+    color: var(--conf-b);
+    border-color: var(--conf-b);
+  }
+
+  .conf-c {
+    color: var(--conf-c);
+    border-color: var(--conf-c);
+  }
+
+  .primary-row {
     display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    padding: 0.75rem;
-    border: 1px solid var(--accent);
-    border-radius: 0.5rem;
-    background: var(--popover-bg);
-    font-size: 0.8rem;
+    align-items: baseline;
+    gap: 0.35rem;
+    flex-wrap: wrap;
   }
 
-  .popover code {
-    display: block;
-    white-space: normal;
-    word-break: break-word;
-    color: var(--accent);
+  .primary {
+    font-size: 1.45rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
 
-  .popover ul,
-  .popover ol {
-    margin: 0;
-    padding-left: 1.2rem;
+  .card.compact .primary {
+    font-size: 1.25rem;
+  }
+
+  .unit {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .secondary {
+    color: var(--muted);
+    font-size: 0.74rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
 </style>

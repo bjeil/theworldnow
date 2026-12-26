@@ -3,962 +3,1860 @@
     "id": "sleeping",
     "label": "Sleeping",
     "group": "sleep",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 8.0,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.92,
+      1.08
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": true,
+    "nPerDay": 8.1,
     "demographic": "all",
     "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "We assume people sleep about 8 of 24 hours, concentrated at local night (per-country day curves refine this). \"Right now\" = population x the share of the day spent asleep x how deep into the local night it is.",
+    "explanation": "Average sleep duration is ~8.1 hours/day across all ages (adults ~7.3–8.2 h, children longer), weighted slightly higher on weekends (weekend scale 1.05x, weekdays adjusted to keep the 7-day mean). Country time-use profiles shift bed/wake timing for major economies; others use a calibrated global fallback.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
         "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
       },
       {
         "title": "Eurostat HETUS (Harmonised European Time Use Survey)",
-        "url": "https://ec.europa.eu/eurostat/web/time-use"
+        "url": "https://ec.europa.eu/eurostat/web/time-use",
+        "year": "2020",
+        "license": "CC BY 4.0"
       },
       {
-        "title": "Our World in Data - Time Use",
-        "url": "https://ourworldindata.org/time-use"
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
+      },
+      {
+        "title": "Our World in Data — Time Use",
+        "url": "https://ourworldindata.org/time-use",
+        "year": "2023",
+        "license": "CC BY 4.0"
       }
     ],
-    "formula": "right now = pop x 8.0h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 8.1h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "awake",
     "label": "Awake",
     "group": "sleep",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 16.0,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.96,
+      1.04
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 15.9,
     "demographic": "all",
     "maxOf": null,
     "ratePrimary": false,
-    "explanation": "Derived as population minus sleeping, so the two always add up to the total. No separate assumption.",
+    "explanation": "Derived exactly per region as population minus sleeping for both current stock and cumulative person-hours today (so awake + sleeping always equals population). Net change/s is the negative of sleeping's net change/s.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
         "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
       },
       {
         "title": "Eurostat HETUS (Harmonised European Time Use Survey)",
-        "url": "https://ec.europa.eu/eurostat/web/time-use"
+        "url": "https://ec.europa.eu/eurostat/web/time-use",
+        "year": "2020",
+        "license": "CC BY 4.0"
+      },
+      {
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
       }
     ],
-    "formula": "right now = pop x 16.0h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 15.9h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "dreaming",
     "label": "Dreaming (REM)",
     "group": "sleep",
+    "scope": "regional",
     "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.75,
+      1.25
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 1.75,
     "demographic": "all",
     "maxOf": "sleeping",
     "ratePrimary": false,
-    "explanation": "REM sleep is roughly 1.5-2 h of the night. We spread it over the local sleep period and never let it exceed the sleeping counter.",
+    "explanation": "REM sleep accounts for roughly 20–25% of total sleep (~1.75 hours/day), weighted toward the latter half of the local sleep period and capped at the region's sleeping population.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "StatPearls physiology references (respiration, heart rate, blinking)",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "year": "2024",
+        "license": "Open access (citation)"
       }
     ],
-    "formula": "right now = pop x 1.75h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 1.75h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "waking-now",
-    "label": "Waking up right now",
+    "label": "Waking up",
     "group": "sleep",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.6,
+      1.6
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 1.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "About once a day per person, in the local morning, lasting about 5 minutes.",
+    "explanation": "Exploratory transition estimate: ~1 main wake-up per person per day (~5 min transition window). Not clamped to awake since waking is the transition from sleep.",
     "durationSec": 300,
-    "unit": "people",
+    "unit": "wake-ups",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 1.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 300 s",
+    "formula": "rate = pop x 1.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 300s",
     "estimate": true
   },
   {
     "id": "going-to-bed",
-    "label": "Going to bed right now",
+    "label": "Going to bed",
     "group": "sleep",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.6,
+      1.6
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 1.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "About once a day, in the local evening/night, lasting about 2 minutes.",
+    "explanation": "Exploratory transition estimate: ~1 bedtime per person per day (~2 min transition). Not clamped to awake since falling asleep is the boundary state.",
     "durationSec": 120,
-    "unit": "people",
+    "unit": "bedtimes",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 1.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 120 s",
+    "formula": "rate = pop x 1.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 120s",
     "estimate": true
   },
   {
     "id": "on-toilet",
     "label": "On the toilet",
     "group": "body",
+    "scope": "regional",
     "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.7,
+      1.4
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 0.17,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "People spend about 10 minutes a day on the toilet, peaking after waking and after meals. This is the parent for peeing/pooping.",
+    "explanation": "~10 minutes/day (0.17 h) on average combining voiding and bowel movements, peaking morning and after meals. Clamped to total population rather than awake because people wake at night to use the toilet.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "BACH study / clinical reference on voiding frequency (6-7x/day)",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=urinary+frequency+6-7+times+per+day"
+        "title": "BACH survey / clinical reference on voiding frequency (6–7x/day)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=urinary+frequency+6-7+times+per+day",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       },
       {
-        "title": "Popcol study / Heaton et al. on bowel habit (~1/day, ~5 min)",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Heaton+bowel+habit+defecation+frequency"
+        "title": "Heaton et al. / Popcol bowel habit studies (~1/day, ~5 min)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/1642071/",
+        "year": "1992",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "right now = pop x 0.17h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 0.17h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "peeing",
-    "label": "Peeing right now",
+    "label": "Peeing",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.8,
+      1.25
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 6.5,
     "demographic": "all",
     "maxOf": "on-toilet",
     "ratePrimary": false,
-    "explanation": "The average adult urinates about 6-7 times a day (BACH study), about 25 s each, spread over waking hours with morning/evening peaks. Capped at \"on the toilet\".",
+    "explanation": "~6–7 urinations/day per person (BACH survey/clinical reference), ~25 s average voiding duration. Capped at on-toilet.",
     "durationSec": 25,
     "unit": "people",
     "sources": [
       {
-        "title": "BACH study / clinical reference on voiding frequency (6-7x/day)",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=urinary+frequency+6-7+times+per+day"
+        "title": "BACH survey / clinical reference on voiding frequency (6–7x/day)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=urinary+frequency+6-7+times+per+day",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = pop x 6.5/day x dayCurve(localTime, weekday) / 86400; right now = rate x 25 s",
+    "formula": "rate = pop x 6.5/day x dayCurve(localTime, dayType) / 86400; stock = rate x 25s",
     "estimate": true
   },
   {
     "id": "pooping",
-    "label": "Pooping right now",
+    "label": "Pooping",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.7,
+      1.4
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 1.0,
     "demographic": "all",
     "maxOf": "on-toilet",
     "ratePrimary": false,
-    "explanation": "About once a day, about 5 minutes (Popcol study / Heaton et al.), usually in the morning. Capped at \"on the toilet\".",
+    "explanation": "~1 bowel movement/day (Popcol / Heaton et al. 1992), ~5 min session duration. Capped at on-toilet.",
     "durationSec": 300,
     "unit": "people",
     "sources": [
       {
-        "title": "Popcol study / Heaton et al. on bowel habit (~1/day, ~5 min)",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Heaton+bowel+habit+defecation+frequency"
+        "title": "Heaton et al. / Popcol bowel habit studies (~1/day, ~5 min)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/1642071/",
+        "year": "1992",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = pop x 1.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 300 s",
+    "formula": "rate = pop x 1.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 300s",
     "estimate": true
   },
   {
     "id": "showering",
-    "label": "Showering right now",
+    "label": "Showering or bathing",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      1.5
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 0.7,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 0.7 times a day, about 8 minutes, usually in the morning.",
+    "explanation": "Exploratory global average (~0.7 washes/day, ~8 min). Actual access to piped hot water and hygiene norms differ sharply across countries.",
     "durationSec": 480,
     "unit": "people",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 0.7/day x dayCurve(localTime, weekday) / 86400; right now = rate x 480 s",
+    "formula": "rate = pop x 0.7/day x dayCurve(localTime, dayType) / 86400; stock = rate x 480s",
     "estimate": true
   },
   {
     "id": "washing-hands",
-    "label": "Washing hands right now",
+    "label": "Washing hands",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      1.6
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 8.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 8 times a day, about 20 s each (after the toilet, before eating).",
+    "explanation": "Exploratory estimate (~8 times/day, ~20 s). Water access and cultural habits vary widely globally.",
     "durationSec": 20,
     "unit": "people",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 8.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 20 s",
+    "formula": "rate = pop x 8.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 20s",
     "estimate": true
   },
   {
     "id": "brushing-teeth",
-    "label": "Brushing teeth right now",
+    "label": "Brushing teeth",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 2.0,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.6,
+      1.3
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 1.7,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "Twice a day, about 2 minutes, morning and evening.",
+    "explanation": "Exploratory global average (~1.7 brushings/day, ~2 min each), slightly below the 2x/day recommendation to reflect age and access differences.",
     "durationSec": 120,
     "unit": "people",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 2.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 120 s",
+    "formula": "rate = pop x 1.7/day x dayCurve(localTime, dayType) / 86400; stock = rate x 120s",
     "estimate": true
   },
   {
     "id": "sneezing",
-    "label": "Sneezing right now",
+    "label": "Sneezing",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      2.0
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 4.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "A few times a day, a couple of seconds each. Rough estimate.",
+    "explanation": "Exploratory estimate (~4 sneezes/day, ~2 s). Not clamped to awake; varies strongly with allergy and viral seasons.",
     "durationSec": 2,
-    "unit": "people",
+    "unit": "sneezes",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 4.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 2 s",
+    "formula": "rate = pop x 4.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 2s",
     "estimate": true
   },
   {
     "id": "coughing",
-    "label": "Coughing right now",
+    "label": "Coughing",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.4,
+      2.0
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 10.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "Around 10 times a day when sick, less otherwise; a few seconds each. Rough estimate.",
+    "explanation": "Exploratory estimate (~10 coughs/day average including healthy and sick populations). Not clamped to awake.",
     "durationSec": 3,
-    "unit": "people",
+    "unit": "coughs",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 10.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 3 s",
+    "formula": "rate = pop x 10.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 3s",
     "estimate": true
   },
   {
     "id": "yawning",
-    "label": "Yawning right now",
+    "label": "Yawning",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      1.8
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 8.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 8 times a day, about 5 s, when tired (morning/afternoon/evening peaks).",
+    "explanation": "Exploratory estimate (~8 yawns/day, ~5 s each), peaking on waking, mid-afternoon, and late evening.",
     "durationSec": 5,
-    "unit": "people",
+    "unit": "yawns",
     "sources": [
       {
-        "title": "Physiology reference (StatPearls): blink 15-20/min, breathing 12-20/min, heart rate 60-100/min",
-        "url": "https://www.ncbi.nlm.nih.gov/books/"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 8.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 5 s",
+    "formula": "rate = pop x 8.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 5s",
     "estimate": true
   },
   {
     "id": "swallowing",
-    "label": "Swallowing right now",
+    "label": "Swallowing",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 1500.0,
+    "displayMode": "rate-only",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.7,
+      1.35
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 600.0,
     "demographic": "all",
-    "maxOf": "awake",
-    "ratePrimary": false,
-    "explanation": "Saliva is swallowed about once a minute while awake (~1,500 times/day), about 1 s each.",
+    "maxOf": "__pop__",
+    "ratePrimary": true,
+    "explanation": "Recalibrated from 1,500 to ~600 swallows/day (~585 mean in Lear et al. 1965: rapid during eating, low during sleep). Displayed as an instantaneous rate only.",
     "durationSec": 1,
-    "unit": "people",
+    "unit": "swallows",
     "sources": [
       {
-        "title": "Physiology reference (StatPearls): blink 15-20/min, breathing 12-20/min, heart rate 60-100/min",
-        "url": "https://www.ncbi.nlm.nih.gov/books/"
+        "title": "Lear et al. 1965 — Frequency of deglutition in man (~600/day)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/14262490/",
+        "year": "1965",
+        "license": "Publisher copyright (citation)"
+      },
+      {
+        "title": "StatPearls physiology references (respiration, heart rate, blinking)",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "year": "2024",
+        "license": "Open access (citation)"
       }
     ],
-    "formula": "rate = pop x 1500.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 1 s",
+    "formula": "rate = pop x 600.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 1s",
     "estimate": true
   },
   {
     "id": "farting",
-    "label": "Farting right now",
+    "label": "Passing gas",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.65,
+      1.4
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 15.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "__pop__",
     "ratePrimary": false,
-    "explanation": "About 10-20 times a day (clinical literature estimate), a few seconds each.",
+    "explanation": "Clinical literature reports ~10–20 passages of flatus per day (midpoint 15/day). Not clamped to awake because gas is passed during sleep too.",
     "durationSec": 3,
-    "unit": "people",
+    "unit": "events",
     "sources": [
       {
-        "title": "Clinical literature estimate (flatulence ~10-20/day)",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=flatulence+frequency+per+day"
+        "title": "Clinical literature — flatus frequency (10–20/day)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=flatulence+frequency+per+day",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = pop x 15.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 3 s",
+    "formula": "rate = pop x 15.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 3s",
     "estimate": true
   },
   {
     "id": "blinking",
-    "label": "Blinking right now",
+    "label": "Blinks",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate-only",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.8,
+      1.2
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 15000.0,
     "demographic": "all",
     "maxOf": "awake",
-    "ratePrimary": false,
-    "explanation": "15-20 blinks per minute while awake (~15,000/day), about 0.3 s each.",
+    "ratePrimary": true,
+    "explanation": "~15 blinks/minute while awake (~14,000–16,000/day). Because blinks are near-instantaneous (~0.3 s), only the per-second rate and daily count are shown.",
     "durationSec": 0.3,
-    "unit": "people",
+    "unit": "blinks",
     "sources": [
       {
-        "title": "Physiology reference (StatPearls): blink 15-20/min, breathing 12-20/min, heart rate 60-100/min",
-        "url": "https://www.ncbi.nlm.nih.gov/books/"
+        "title": "StatPearls physiology references (respiration, heart rate, blinking)",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "year": "2024",
+        "license": "Open access (citation)"
       }
     ],
-    "formula": "rate = pop x 15000.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 0.3 s",
+    "formula": "rate = pop x 15000.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 0.3s",
     "estimate": true
   },
   {
     "id": "breathing",
-    "label": "Breathing right now",
+    "label": "Breaths",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate-only",
+    "estimationType": "modelled",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.9,
+      1.15
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 20000.0,
     "demographic": "all",
     "maxOf": null,
     "ratePrimary": true,
-    "explanation": "12-20 breaths per minute (~20,000/day). \"Right now\" counts people mid-inhale (~1.5 s of a ~4 s cycle, so ~35% of people); the per-second rate shown big is the more interesting number.",
+    "explanation": "Healthy resting rate is ~12–20 breaths/min (~20,000/day including children). Shown strictly as a flow rate (/s) and cumulative daily count rather than a mid-breath stock.",
     "durationSec": 1.5,
-    "unit": "people",
+    "unit": "breaths",
     "sources": [
       {
-        "title": "Physiology reference (StatPearls): blink 15-20/min, breathing 12-20/min, heart rate 60-100/min",
-        "url": "https://www.ncbi.nlm.nih.gov/books/"
+        "title": "StatPearls physiology references (respiration, heart rate, blinking)",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "year": "2024",
+        "license": "Open access (citation)"
       }
     ],
-    "formula": "rate = pop x 20000.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 1.5 s",
+    "formula": "rate = pop x 20000.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 1.5s",
     "estimate": true
   },
   {
     "id": "heartbeat",
-    "label": "Heartbeats right now",
+    "label": "Heartbeats",
     "group": "body",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate-only",
+    "estimationType": "modelled",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.9,
+      1.15
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 100000.0,
     "demographic": "all",
     "maxOf": null,
     "ratePrimary": true,
-    "explanation": "60-100 beats per minute at rest (~100,000/day), ~0.8 s per beat - so about 93% of people are mid-beat at any moment.",
+    "explanation": "Average resting pulse ~70 bpm (~100,000 beats/day across all ages). Displayed strictly as beats/second and cumulative beats today.",
     "durationSec": 0.8,
     "unit": "beats",
     "sources": [
       {
-        "title": "Physiology reference (StatPearls): blink 15-20/min, breathing 12-20/min, heart rate 60-100/min",
-        "url": "https://www.ncbi.nlm.nih.gov/books/"
+        "title": "StatPearls physiology references (respiration, heart rate, blinking)",
+        "url": "https://www.ncbi.nlm.nih.gov/books/",
+        "year": "2024",
+        "license": "Open access (citation)"
       }
     ],
-    "formula": "rate = pop x 100000.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 0.8 s",
+    "formula": "rate = pop x 100000.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 0.8s",
     "estimate": true
   },
   {
     "id": "eating",
-    "label": "Eating right now",
+    "label": "Eating",
     "group": "food",
+    "scope": "regional",
     "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.85,
+      1.15
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 1.5,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "60-135 minutes a day depending on the country (OECD time-use data), peaking at local breakfast/lunch/dinner times.",
+    "explanation": "Average time spent eating and drinking is ~1.5 hours/day (ranging from ~60 min to >135 min across OECD surveys). Regional meal curves shift lunch/dinner peaks (e.g., late dinner in Southern Europe).",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
         "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
       },
       {
         "title": "Eurostat HETUS (Harmonised European Time Use Survey)",
-        "url": "https://ec.europa.eu/eurostat/web/time-use"
+        "url": "https://ec.europa.eu/eurostat/web/time-use",
+        "year": "2020",
+        "license": "CC BY 4.0"
       },
       {
-        "title": "Our World in Data - Time Use",
-        "url": "https://ourworldindata.org/time-use"
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
+      },
+      {
+        "title": "Our World in Data — Time Use",
+        "url": "https://ourworldindata.org/time-use",
+        "year": "2023",
+        "license": "CC BY 4.0"
       }
     ],
-    "formula": "right now = pop x 1.5h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 1.5h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "taking-a-bite",
-    "label": "Taking a bite right now",
+    "label": "Taking a bite",
     "group": "food",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      1.8
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 250.0,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "eating",
     "ratePrimary": false,
-    "explanation": "About 60-110 bites per meal, ~3 meals a day, ~2 s per bite - only while eating.",
+    "explanation": "Exploratory estimate (~80 bites/meal x ~3 meals ≈ 250 bites/day). Capped at the eating stock.",
     "durationSec": 2,
     "unit": "bites",
     "sources": [
       {
-        "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
-      },
-      {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 250.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 2 s",
+    "formula": "rate = pop x 250.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 2s",
     "estimate": true
   },
   {
     "id": "sipping",
-    "label": "Taking a sip right now",
+    "label": "Taking a sip",
     "group": "food",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      1.8
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 50.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 50 sips of a drink per day, ~2 s each.",
+    "explanation": "Exploratory estimate (~50 sips of beverages per person per day, ~2 s each).",
     "durationSec": 2,
     "unit": "sips",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 50.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 2 s",
+    "formula": "rate = pop x 50.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 2s",
     "estimate": true
   },
   {
     "id": "drinking-coffee",
-    "label": "Drinking coffee right now",
+    "label": "Drinking coffee",
     "group": "food",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 0.28,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.85,
+      1.15
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.3,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 2.25 billion cups of coffee are drunk worldwide per day (NCA/ICO), so ~0.28 cups per person per day; a cup takes ~20 min to drink.",
-    "durationSec": 1200,
-    "unit": "people",
+    "explanation": "Global coffee consumption is ~2.5 billion cups/day (~0.30 cups/person/day averaged over the world, ~15 min per cup). Note: actual per-country consumption differs >20x (not yet scaled by country).",
+    "durationSec": 900,
+    "unit": "cups",
     "sources": [
       {
-        "title": "National Coffee Association (US)",
-        "url": "https://www.ncausa.org"
-      },
-      {
-        "title": "International Coffee Organization - ~2.25 bn cups/day globally",
-        "url": "https://www.ico-coffee.org"
+        "title": "International Coffee Organization — global coffee consumption",
+        "url": "https://www.ico-coffee.org/",
+        "year": "2024",
+        "license": "Public report (citation)"
       }
     ],
-    "formula": "rate = pop x 0.28/day x dayCurve(localTime, weekday) / 86400; right now = rate x 1200 s",
+    "formula": "rate = pop x 0.3/day x dayCurve(localTime, dayType) / 86400; stock = rate x 900s",
+    "estimate": true
+  },
+  {
+    "id": "drinking-tea",
+    "label": "Drinking tea",
+    "group": "food",
+    "scope": "regional",
+    "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.8,
+      1.25
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.35,
+    "demographic": "all",
+    "maxOf": "awake",
+    "ratePrimary": false,
+    "explanation": "FAO Intergovernmental Group on Tea reports ~3 billion cups/day globally (~0.35 cups/person/day, ~15 min drinking window), skewed toward morning and afternoon. Country-level tea demand is not yet disaggregated.",
+    "durationSec": 900,
+    "unit": "cups",
+    "sources": [
+      {
+        "title": "FAO Intergovernmental Group on Tea — global tea consumption",
+        "url": "https://www.fao.org/markets-and-trade/commodities/tea/en/",
+        "year": "2023",
+        "license": "CC BY-NC-SA 3.0 IGO (citation)"
+      }
+    ],
+    "formula": "rate = pop x 0.35/day x dayCurve(localTime, dayType) / 86400; stock = rate x 900s",
     "estimate": true
   },
   {
     "id": "cooking",
-    "label": "Cooking right now",
+    "label": "Cooking",
     "group": "food",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.75,
+      1.3
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 0.5,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About half the population cooks on a given day, ~30 min, around meal times.",
+    "explanation": "Roughly half the population prepares a meal on a given day (~30 min/day averaged across everyone including children and non-cooks).",
     "durationSec": 1800,
     "unit": "people",
     "sources": [
       {
         "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
       },
       {
         "title": "Eurostat HETUS (Harmonised European Time Use Survey)",
-        "url": "https://ec.europa.eu/eurostat/web/time-use"
+        "url": "https://ec.europa.eu/eurostat/web/time-use",
+        "year": "2020",
+        "license": "CC BY 4.0"
+      },
+      {
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
       }
     ],
-    "formula": "rate = pop x 0.5/day x dayCurve(localTime, weekday) / 86400; right now = rate x 1800 s",
+    "formula": "rate = pop x 0.5/day x dayCurve(localTime, dayType) / 86400; stock = rate x 1800s",
     "estimate": true
   },
   {
     "id": "sex",
-    "label": "Having sex right now",
+    "label": "Having sex (participants)",
     "group": "sex",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.65,
+      1.4
+    ],
+    "weekendScale": 1.15,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 0.07,
     "demographic": "adults15plus",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 7% of adults (15+) have sex on an average day (frequency surveys: Durex, Natsal, GSS, NSFG); the median session lasts ~5.4 min (Waldinger et al. 2005). Peaks in the local evening/night.",
-    "durationSec": 324,
+    "explanation": "Counts adult (15+) person-participations: ~0.07/adult/day (~25x/year averaged across partnered and unpartnered adults), equivalent to half as many dyadic encounters (~215M acts/day). Recalibrated duration to 19 min (1,140 s) for a full session including foreplay (Corty & Guardiani 2008 / Miller & Byers 2004), rather than Waldinger 2005 IELT (5.4 min).",
+    "durationSec": 1140,
     "unit": "people",
     "sources": [
       {
-        "title": "Waldinger et al. 2005, J Sex Med - IELT median 5.4 min",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/15784561/"
+        "title": "Corty & Guardiani 2008 / Miller & Byers 2004 — sexual session duration",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/18363739/",
+        "year": "2008",
+        "license": "Publisher copyright (citation)"
       },
       {
-        "title": "Durex Global Sex Survey (sex frequency by country)",
-        "url": "https://www.durex.com"
+        "title": "Natsal-3 (UK National Survey of Sexual Attitudes and Lifestyles)",
+        "url": "https://www.natsal.ac.uk/",
+        "year": "2013",
+        "license": "Open Government Licence (citation)"
       },
       {
-        "title": "Natsal (UK National Survey of Sexual Attitudes and Lifestyles)",
-        "url": "https://www.natsal.ac.uk"
+        "title": "US General Social Survey (GSS) sexual frequency",
+        "url": "https://gss.norc.org/",
+        "year": "2022",
+        "license": "NORC Public Data"
       },
       {
-        "title": "GSS (US General Social Survey) sexual frequency",
-        "url": "https://gss.norc.org"
-      },
-      {
-        "title": "NSFG (US National Survey of Family Growth)",
-        "url": "https://www.cdc.gov/nchs/nsfg/index.htm"
+        "title": "Herbenick et al. 2010 — NSSHB US sexual behavior & solo frequency",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20946159/",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = popM15plus + popF15plus x 0.07/day x dayCurve(localTime, weekday) / 86400; right now = rate x 324 s",
+    "formula": "rate = popM15plus + popF15plus x 0.07/day x dayCurve(localTime, dayType) / 86400; stock = rate x 1140s",
     "estimate": true
   },
   {
     "id": "male-ejaculation",
-    "label": "Male ejaculation right now",
+    "label": "Male ejaculations",
     "group": "sex",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 0.06,
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.65,
+      1.5
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.25,
     "demographic": "male15plus",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "Follows the sex rate - about 6% of adult men per day; the ejaculation itself lasts ~5-15 s.",
+    "explanation": "Includes BOTH partnered sex and solo masturbation among males 15+ (~1.75x/week ≈ 0.25/day, consistent with Natsal-3 and NSSHB), resolving the earlier bug where this rate was lower than partnered sex alone.",
     "durationSec": 10,
-    "unit": "people",
+    "unit": "events",
     "sources": [
       {
-        "title": "Waldinger et al. 2005, J Sex Med - IELT median 5.4 min",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/15784561/"
+        "title": "Natsal-3 (UK National Survey of Sexual Attitudes and Lifestyles)",
+        "url": "https://www.natsal.ac.uk/",
+        "year": "2013",
+        "license": "Open Government Licence (citation)"
       },
       {
-        "title": "Durex Global Sex Survey (sex frequency by country)",
-        "url": "https://www.durex.com"
+        "title": "Herbenick et al. 2010 — NSSHB US sexual behavior & solo frequency",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20946159/",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       },
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Waldinger et al. 2005, J Sex Med — IELT median 5.4 min",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15784561/",
+        "year": "2005",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = popM15plus x 0.06/day x dayCurve(localTime, weekday) / 86400; right now = rate x 10 s",
+    "formula": "rate = popM15plus x 0.25/day x dayCurve(localTime, dayType) / 86400; stock = rate x 10s",
     "estimate": true
   },
   {
     "id": "female-orgasm",
-    "label": "Female orgasm right now",
+    "label": "Female orgasms",
     "group": "sex",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 0.05,
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.6,
+      1.5
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.12,
     "demographic": "female15plus",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 5% of adult women per day; the orgasm itself lasts tens of seconds (time from penetration to orgasm is ~13 min on average, Bhat & Shastry 2020).",
+    "explanation": "Includes BOTH partnered sex and solo masturbation among females 15+ (~0.84x/week ≈ 0.12/day, accounting for partnered orgasm gap and solo rates in Natsal-3 / NSSHB).",
     "durationSec": 20,
-    "unit": "people",
+    "unit": "events",
     "sources": [
       {
-        "title": "Bhat & Shastry 2020, J Sex Med - time to female orgasm ~13 min",
-        "url": "https://pubmed.ncbi.nlm.nih.gov/?term=Bhat+Shastry+female+orgasm+time"
+        "title": "Bhat & Shastry 2020, J Sex Med — time to female orgasm (~13 min)",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/32059922/",
+        "year": "2020",
+        "license": "Publisher copyright (citation)"
       },
       {
-        "title": "Durex Global Sex Survey (sex frequency by country)",
-        "url": "https://www.durex.com"
+        "title": "Natsal-3 (UK National Survey of Sexual Attitudes and Lifestyles)",
+        "url": "https://www.natsal.ac.uk/",
+        "year": "2013",
+        "license": "Open Government Licence (citation)"
       },
       {
-        "title": "Natsal (UK National Survey of Sexual Attitudes and Lifestyles)",
-        "url": "https://www.natsal.ac.uk"
+        "title": "Herbenick et al. 2010 — NSSHB US sexual behavior & solo frequency",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20946159/",
+        "year": "2010",
+        "license": "Publisher copyright (citation)"
       }
     ],
-    "formula": "rate = popF15plus x 0.05/day x dayCurve(localTime, weekday) / 86400; right now = rate x 20 s",
+    "formula": "rate = popF15plus x 0.12/day x dayCurve(localTime, dayType) / 86400; stock = rate x 20s",
     "estimate": true
   },
   {
     "id": "kissing",
-    "label": "Kissing right now",
+    "label": "Kissing (participants)",
     "group": "sex",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.4,
+      2.0
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 2.0,
     "demographic": "adults15plus",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "A couple of times a day, ~10 s each, mostly in the evening. Estimate.",
+    "explanation": "Exploratory estimate counting adult person-participations (~2/adult/day; ~1.0 dyadic kisses/adult/day if all are two-person kisses). No authoritative global survey exists.",
     "durationSec": 10,
-    "unit": "people",
+    "unit": "participations",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = popM15plus + popF15plus x 2.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 10 s",
+    "formula": "rate = popM15plus + popF15plus x 2.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 10s",
     "estimate": true
   },
   {
     "id": "hugging",
-    "label": "Hugging right now",
+    "label": "Hugging (participants)",
     "group": "sex",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.4,
+      2.0
+    ],
+    "weekendScale": 1.05,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 3.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 3 times a day, ~15 s each. Estimate.",
+    "explanation": "Exploratory estimate counting person-participations across all ages (~3/person/day; half as many pairwise hugs). Cultural norms differ sharply.",
     "durationSec": 15,
-    "unit": "people",
+    "unit": "participations",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
       }
     ],
-    "formula": "rate = pop x 3.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 15 s",
+    "formula": "rate = pop x 3.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 15s",
     "estimate": true
   },
   {
     "id": "online",
-    "label": "Online right now",
+    "label": "Actively online",
     "group": "screen",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 16.3,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.85,
+      1.15
+    ],
+    "weekendScale": 1.05,
+    "covariate": "internet",
+    "headline": true,
+    "nPerDay": 6.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About two thirds of the world's population is online (~5.5 bn, DataReportal); averaged over everyone that is ~16 h/day, weighted to local evenings. Never more than \"awake\".",
+    "explanation": "Recalibrated from 16.3 h/day (whole pop) to 6.0 h/day per internet user (DataReportal 2025 reports ~6.5 h/day; scaled to all-age active screen use). Multiplied by each country's ITU/World Bank internet penetration (% of population) and capped at awake.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "DataReportal - Digital 2025 (online population, screen time)",
-        "url": "https://datareportal.com"
+        "title": "DataReportal — Digital Global Overview (active user screen time)",
+        "url": "https://datareportal.com/global-digital-overview",
+        "year": "2025",
+        "license": "Public report (citation)"
+      },
+      {
+        "title": "ITU / World Bank WDI — Individuals using the Internet (% of pop)",
+        "url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+        "year": "2025",
+        "license": "CC BY 4.0"
       }
     ],
-    "formula": "right now = pop x 16.3h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x (internetPct/100) x 6.0h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "scrolling-social",
-    "label": "Scrolling social media right now",
+    "label": "Social media",
     "group": "screen",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 1.0,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.8,
+      1.2
+    ],
+    "weekendScale": 1.08,
+    "covariate": "internet",
+    "headline": false,
+    "nPerDay": 2.1,
     "demographic": "all",
-    "maxOf": "awake",
+    "maxOf": "online",
     "ratePrimary": false,
-    "explanation": "About 1 hour a day on social media (DataReportal), mostly evenings. Never more than \"awake\" or \"online\".",
+    "explanation": "~2.1 h/day per internet user (DataReportal 2025), scaled by country internet penetration and capped at actively online. Note: online sub-activities overlap (e.g., watching video inside social apps) and are NOT additive.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "DataReportal - Digital 2025 (online population, screen time)",
-        "url": "https://datareportal.com"
+        "title": "DataReportal — Digital Global Overview (active user screen time)",
+        "url": "https://datareportal.com/global-digital-overview",
+        "year": "2025",
+        "license": "Public report (citation)"
+      },
+      {
+        "title": "ITU / World Bank WDI — Individuals using the Internet (% of pop)",
+        "url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+        "year": "2025",
+        "license": "CC BY 4.0"
       }
     ],
-    "formula": "right now = pop x 1.0h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x (internetPct/100) x 2.1h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "watching-video",
-    "label": "Watching video/TV right now",
+    "label": "Watching TV & video",
     "group": "screen",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 2.5,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.8,
+      1.2
+    ],
+    "weekendScale": 1.12,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 2.3,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 2.5 hours a day of video/TV (DataReportal), mostly evenings.",
+    "explanation": "~2.3 h/day across linear broadcast TV and streaming video. Capped at awake rather than online because linear TV viewing occurs offline too; overlaps with social media and online.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "DataReportal - Digital 2025 (online population, screen time)",
-        "url": "https://datareportal.com"
+        "title": "DataReportal — Digital Global Overview (active user screen time)",
+        "url": "https://datareportal.com/global-digital-overview",
+        "year": "2025",
+        "license": "Public report (citation)"
+      },
+      {
+        "title": "OECD Time Use Database",
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
+      },
+      {
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
       }
     ],
-    "formula": "right now = pop x 2.5h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = pop x 2.3h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "googling",
-    "label": "Googling right now",
+    "label": "Google searches",
     "group": "screen",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 1.05,
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.75,
+      1.3
+    ],
+    "weekendScale": 0.92,
+    "covariate": "internet",
+    "headline": false,
+    "nPerDay": 1.45,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "Google handles ~99,000 searches per second (~8.5 bn/day), i.e. about 1 search per person per day, ~20 s each.",
+    "explanation": "~8.5 billion searches/day (~99,000/s) distributed proportional to each country's connected population (~1.45 searches/user/day). Caveat: model distributes by ITU internet share and does not zero out markets where Google is blocked (e.g., mainland China).",
     "durationSec": 20,
     "unit": "searches",
     "sources": [
       {
-        "title": "Google published search volume (~99,000 searches/s, ~8.5 bn/day)",
-        "url": "https://blog.google"
+        "title": "Google published search volume (~8.5 bn/day, ~99,000/s)",
+        "url": "https://blog.google/",
+        "year": "2023",
+        "license": "Public statement (citation)"
+      },
+      {
+        "title": "ITU / World Bank WDI — Individuals using the Internet (% of pop)",
+        "url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+        "year": "2025",
+        "license": "CC BY 4.0"
       }
     ],
-    "formula": "rate = pop x 1.05/day x dayCurve(localTime, weekday) / 86400; right now = rate x 20 s",
+    "formula": "rate = pop x (internetPct/100) x 1.45/day x dayCurve(localTime, dayType) / 86400; stock = rate x 20s",
     "estimate": true
   },
   {
     "id": "gaming",
-    "label": "Gaming right now",
+    "label": "Gaming",
     "group": "screen",
+    "scope": "regional",
     "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.7,
+      1.4
+    ],
+    "weekendScale": 1.2,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 0.5,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 0.5 h/day on games, mostly evenings. Estimate from games-industry usage stats.",
+    "explanation": "~0.5 h/day averaged over the whole population (mobile, console, and PC, including offline games). Peaks in local evenings and weekends.",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "DataReportal - Digital 2025 (online population, screen time)",
-        "url": "https://datareportal.com"
-      }
-    ],
-    "formula": "right now = pop x 0.5h/24 x dayCurve(localTime, weekday)",
-    "estimate": true
-  },
-  {
-    "id": "driving",
-    "label": "Driving right now",
-    "group": "transport",
-    "kind": "state",
-    "nPerDay": 0.5,
-    "demographic": "all",
-    "maxOf": "awake",
-    "ratePrimary": false,
-    "explanation": "About 30 min/day per person on average including non-drivers (OECD time-use), with rush-hour peaks. Never more than \"awake\".",
-    "durationSec": 86400,
-    "unit": "people",
-    "sources": [
-      {
-        "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "title": "DataReportal — Digital Global Overview (active user screen time)",
+        "url": "https://datareportal.com/global-digital-overview",
+        "year": "2025",
+        "license": "Public report (citation)"
       },
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
       }
     ],
-    "formula": "right now = pop x 0.5h/24 x dayCurve(localTime, weekday)",
-    "estimate": true
-  },
-  {
-    "id": "public-transport",
-    "label": "On public transport right now",
-    "group": "transport",
-    "kind": "state",
-    "nPerDay": 0.25,
-    "demographic": "all",
-    "maxOf": "awake",
-    "ratePrimary": false,
-    "explanation": "About 15 min/day on buses/trains (OECD time-use), rush hours.",
-    "durationSec": 86400,
-    "unit": "people",
-    "sources": [
-      {
-        "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
-      }
-    ],
-    "formula": "right now = pop x 0.25h/24 x dayCurve(localTime, weekday)",
-    "estimate": true
-  },
-  {
-    "id": "flying",
-    "label": "In a flight right now",
-    "group": "transport",
-    "kind": "event",
-    "nPerDay": 0.00185,
-    "demographic": "all",
-    "maxOf": "awake",
-    "ratePrimary": false,
-    "explanation": "About 100,000 commercial flights a day (~1-2 million people airborne, ICAO/FlightRadar24) - about 0.002 flights per person per day, ~3 h average flight.",
-    "durationSec": 10800,
-    "unit": "people",
-    "sources": [
-      {
-        "title": "ICAO air traffic statistics",
-        "url": "https://www.icao.int"
-      },
-      {
-        "title": "FlightRadar24 - ~10,000-20,000 commercial flights airborne at once",
-        "url": "https://www.flightradar24.com"
-      }
-    ],
-    "formula": "rate = pop x 0.00185/day x dayCurve(localTime, weekday) / 86400; right now = rate x 10800 s",
+    "formula": "stock = pop x 0.5h/24 x dayCurve(localTime, dayType); person-hrs = integral",
     "estimate": true
   },
   {
     "id": "working",
-    "label": "Doing paid work right now",
+    "label": "Paid work",
     "group": "transport",
+    "scope": "regional",
     "kind": "state",
-    "nPerDay": 5.5,
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.9,
+      1.1
+    ],
+    "weekendScale": 0.3,
+    "covariate": "employment",
+    "headline": false,
+    "nPerDay": 5.8,
     "demographic": "adults15plus",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "Paid work averages ~5.5 h/day per adult (ILO/OECD), concentrated on weekdays 8-18 local time, low on weekends. Never more than \"awake\".",
+    "explanation": "Recalibrated using ILO/World Bank employment-to-population ratio (15+) per country x 5.8 h/day per employed worker (~40.6 h/week, ILO global avg). Averaged across all adults 15+ (~58% employed) that is ~3.37 h/adult/day. Heavily weighted to weekdays (weekend scale 0.30x).",
     "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "ILO - labour force and working time",
-        "url": "https://www.ilo.org"
+        "title": "ILOSTAT via World Bank WDI — employment ratio 15+ & working hours",
+        "url": "https://data.worldbank.org/indicator/SL.EMP.TOTL.SP.ZS",
+        "year": "2025",
+        "license": "CC BY 4.0"
       },
       {
         "title": "OECD Time Use Database",
-        "url": "https://www.oecd.org/en/topics/time-use.html"
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
+      },
+      {
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
       }
     ],
-    "formula": "right now = popM15plus + popF15plus x 5.5h/24 x dayCurve(localTime, weekday)",
+    "formula": "stock = popM15plus + popF15plus x (employmentPct/100) x 5.8h/24 x dayCurve(localTime, dayType); person-hrs = integral",
+    "estimate": true
+  },
+  {
+    "id": "in-school",
+    "label": "In school / class",
+    "group": "transport",
+    "scope": "regional",
+    "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.75,
+      1.2
+    ],
+    "weekendScale": 0.05,
+    "covariate": "youth",
+    "headline": false,
+    "nPerDay": 0.56,
+    "demographic": "all",
+    "maxOf": "awake",
+    "ratePrimary": false,
+    "explanation": "Annualized average of ~5.5 h/school day x ~180 school days/year x ~85% enrolment across the 0–14 population (~24.4% globally, ~0.56 h/person/day global mean), scaled by each country's UN WPP 0–14 share (capped at 2.2x). Strongly concentrated on weekdays; does not model local holiday calendars.",
+    "durationSec": 86400,
+    "unit": "students",
+    "sources": [
+      {
+        "title": "UNESCO Institute for Statistics — school enrolment & hours",
+        "url": "https://uis.unesco.org/",
+        "year": "2024",
+        "license": "CC BY-SA 3.0 IGO"
+      },
+      {
+        "title": "UN World Population Prospects 2024 (via World Bank WDI CBR/CDR)",
+        "url": "https://population.un.org/wpp/",
+        "year": "2024",
+        "license": "CC BY 3.0 IGO"
+      }
+    ],
+    "formula": "stock = pop x min(2.2, youthPct/worldYouthPct) x 0.56h/24 x dayCurve(localTime, dayType); person-hrs = integral",
+    "estimate": true
+  },
+  {
+    "id": "driving",
+    "label": "Driving",
+    "group": "transport",
+    "scope": "regional",
+    "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.65,
+      1.4
+    ],
+    "weekendScale": 0.78,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.5,
+    "demographic": "all",
+    "maxOf": "awake",
+    "ratePrimary": false,
+    "explanation": "Exploratory global average (~30 min/person/day including non-drivers). Real-world car ownership differs sharply by income; country vehicle-ownership multipliers are a future enhancement.",
+    "durationSec": 86400,
+    "unit": "people",
+    "sources": [
+      {
+        "title": "OECD Time Use Database",
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
+      },
+      {
+        "title": "US Bureau of Labor Statistics American Time Use Survey (ATUS)",
+        "url": "https://www.bls.gov/tus/",
+        "year": "2024",
+        "license": "Public Domain (US Gov)"
+      }
+    ],
+    "formula": "stock = pop x 0.5h/24 x dayCurve(localTime, dayType); person-hrs = integral",
+    "estimate": true
+  },
+  {
+    "id": "public-transport",
+    "label": "Public transport",
+    "group": "transport",
+    "scope": "regional",
+    "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.6,
+      1.5
+    ],
+    "weekendScale": 0.7,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.25,
+    "demographic": "all",
+    "maxOf": "awake",
+    "ratePrimary": false,
+    "explanation": "Exploratory estimate (~15 min/person/day averaged globally), peaking at weekday commute hours.",
+    "durationSec": 86400,
+    "unit": "people",
+    "sources": [
+      {
+        "title": "OECD Time Use Database",
+        "url": "https://www.oecd.org/en/topics/time-use.html",
+        "year": "2024",
+        "license": "OECD Terms"
+      }
+    ],
+    "formula": "stock = pop x 0.25h/24 x dayCurve(localTime, dayType); person-hrs = integral",
+    "estimate": true
+  },
+  {
+    "id": "flying",
+    "label": "In a flight",
+    "group": "transport",
+    "scope": "regional",
+    "kind": "event",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.85,
+      1.15
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": true,
+    "nPerDay": 0.00157,
+    "demographic": "all",
+    "maxOf": "__pop__",
+    "ratePrimary": false,
+    "explanation": "~13M passenger departures/day (~4.7B/year, ICAO/IATA 2024) x ~2.33 h average flight duration (8,400 s) gives ~1.25M passengers airborne on average. Not clamped to awake because passengers sleep on flights.",
+    "durationSec": 8400,
+    "unit": "passengers",
+    "sources": [
+      {
+        "title": "ICAO / IATA World Air Transport Statistics (~13M passengers/day)",
+        "url": "https://www.icao.int/",
+        "year": "2024",
+        "license": "Public report (citation)"
+      },
+      {
+        "title": "FlightRadar24 commercial flight traffic statistics",
+        "url": "https://www.flightradar24.com/",
+        "year": "2024",
+        "license": "Public statistics (citation)"
+      }
+    ],
+    "formula": "rate = pop x 0.00157/day x dayCurve(localTime, dayType) / 86400; stock = rate x 8400s",
     "estimate": true
   },
   {
     "id": "born",
-    "label": "Being born right now",
+    "label": "Births",
     "group": "vital",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 4.59e-05,
+    "displayMode": "rate-only",
+    "estimationType": "extrapolated",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.95,
+      1.05
+    ],
+    "weekendScale": 1.0,
+    "covariate": "cbr",
+    "headline": true,
+    "nPerDay": 4.46e-05,
     "demographic": "all",
     "maxOf": null,
-    "ratePrimary": false,
-    "explanation": "UN WPP 2024: about 4.3 babies born per second worldwide, roughly uniform over the day. This is what grows the world-population stat.",
+    "ratePrimary": true,
+    "explanation": "Uses each country's sourced crude birth rate (UN WPP via World Bank WDI SP.DYN.CBRT.IN, births per 1,000/year / 365.25). Globally ~4.2–4.3 births/second, with Nigeria (~32.5/1,000) >5x Japan (~5.7/1,000). Shown strictly as rate and daily count.",
     "durationSec": 60,
     "unit": "babies",
     "sources": [
       {
-        "title": "UN World Population Prospects 2024 (births ~4.3/s, deaths ~1.9/s)",
-        "url": "https://population.un.org/wpp"
+        "title": "UN World Population Prospects 2024 (via World Bank WDI CBR/CDR)",
+        "url": "https://population.un.org/wpp/",
+        "year": "2024",
+        "license": "CC BY 3.0 IGO"
       }
     ],
-    "formula": "rate = pop x 4.59e-05/day x dayCurve(localTime, weekday) / 86400; right now = rate x 60 s",
+    "formula": "rate = pop x (countryCBR/1000/365.25) x dayCurve",
     "estimate": true
   },
   {
     "id": "died",
-    "label": "Dying right now",
+    "label": "Deaths",
     "group": "vital",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 2.02e-05,
+    "displayMode": "rate-only",
+    "estimationType": "extrapolated",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.95,
+      1.05
+    ],
+    "weekendScale": 1.0,
+    "covariate": "cdr",
+    "headline": true,
+    "nPerDay": 2.07e-05,
     "demographic": "all",
     "maxOf": null,
-    "ratePrimary": false,
-    "explanation": "UN WPP 2024: about 1.9 people die per second worldwide, roughly uniform over the day.",
+    "ratePrimary": true,
+    "explanation": "Uses each country's sourced crude death rate (UN WPP via World Bank WDI SP.DYN.CDRT.IN, deaths per 1,000/year / 365.25). Globally ~1.9–2.0 deaths/second, driving net world population growth together with births.",
     "durationSec": 60,
-    "unit": "people",
+    "unit": "deaths",
     "sources": [
       {
-        "title": "UN World Population Prospects 2024 (births ~4.3/s, deaths ~1.9/s)",
-        "url": "https://population.un.org/wpp"
+        "title": "UN World Population Prospects 2024 (via World Bank WDI CBR/CDR)",
+        "url": "https://population.un.org/wpp/",
+        "year": "2024",
+        "license": "CC BY 3.0 IGO"
       }
     ],
-    "formula": "rate = pop x 2.02e-05/day x dayCurve(localTime, weekday) / 86400; right now = rate x 60 s",
+    "formula": "rate = pop x (countryCDR/1000/365.25) x dayCurve",
     "estimate": true
   },
   {
     "id": "crying",
-    "label": "Crying right now",
+    "label": "Crying",
     "group": "vital",
+    "scope": "regional",
     "kind": "event",
-    "nPerDay": 1.0,
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      2.0
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 0.25,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About once a day, ~2 min. Rough estimate.",
-    "durationSec": 120,
-    "unit": "people",
+    "explanation": "Recalibrated down from 1.0/day: adults cry roughly 1–5 times/month (Vingerhoets 2013), while infants and young children cry several times daily. 0.25 episodes/day (~3 min) is an exploratory all-age blend.",
+    "durationSec": 180,
+    "unit": "episodes",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "Vingerhoets 2013 — Why Only Humans Weep (adult crying frequency)",
+        "url": "https://global.oup.com/academic/product/why-only-humans-weep-9780198570240",
+        "year": "2013",
+        "license": "Academic monograph (citation)"
       }
     ],
-    "formula": "rate = pop x 1.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 120 s",
+    "formula": "rate = pop x 0.25/day x dayCurve(localTime, dayType) / 86400; stock = rate x 180s",
     "estimate": true
   },
   {
     "id": "laughing",
-    "label": "Laughing right now",
+    "label": "Laughing",
     "group": "vital",
+    "scope": "regional",
     "kind": "event",
+    "displayMode": "rate",
+    "estimationType": "modelled",
+    "confidence": "C",
+    "exploratory": true,
+    "uncertaintyRange": [
+      0.5,
+      2.0
+    ],
+    "weekendScale": 1.08,
+    "covariate": null,
+    "headline": false,
     "nPerDay": 10.0,
     "demographic": "all",
     "maxOf": "awake",
     "ratePrimary": false,
-    "explanation": "About 10 times a day, ~5 s each. Rough estimate, mostly evenings.",
+    "explanation": "Exploratory estimate (~10 laughs/day, ~5 s each), peaking in local social evening hours.",
     "durationSec": 5,
+    "unit": "laughs",
+    "sources": [
+      {
+        "title": "Exploratory estimate (no single authoritative global dataset)",
+        "url": "https://en.wikipedia.org/wiki/Estimate",
+        "year": "2026",
+        "license": "Model assumption"
+      }
+    ],
+    "formula": "rate = pop x 10.0/day x dayCurve(localTime, dayType) / 86400; stock = rate x 5s",
+    "estimate": true
+  },
+  {
+    "id": "in-daylight",
+    "label": "In daylight",
+    "group": "planet",
+    "scope": "regional",
+    "kind": "state",
+    "displayMode": "stock",
+    "estimationType": "modelled",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.97,
+      1.03
+    ],
+    "weekendScale": 1.0,
+    "covariate": "solar",
+    "headline": true,
+    "nPerDay": 12.0,
+    "demographic": "all",
+    "maxOf": "__pop__",
+    "ratePrimary": false,
+    "explanation": "Computed from NOAA solar declination and equation of time against each region's population-weighted centroid (smooth sunrise/sunset transition across [-0.833°, +0.833°] solar elevation). Net change/s reflects humanity crossing dawn minus dusk.",
+    "durationSec": 86400,
     "unit": "people",
     "sources": [
       {
-        "title": "Expert estimate (no single source)",
-        "url": "https://en.wikipedia.org/wiki/Estimate"
+        "title": "NOAA Solar Calculator equations (solar declination & elevation)",
+        "url": "https://gml.noaa.gov/grad/solcalc/calcdetails.html",
+        "year": "2024",
+        "license": "Public Domain (US Government)"
       }
     ],
-    "formula": "rate = pop x 10.0/day x dayCurve(localTime, weekday) / 86400; right now = rate x 5 s",
+    "formula": "sum_r(pop_r x daylightFraction(utc, lat_r, lon_r))",
+    "estimate": true
+  },
+  {
+    "id": "atmospheric-co2",
+    "label": "Atmospheric CO₂",
+    "group": "planet",
+    "scope": "global",
+    "kind": "observation",
+    "displayMode": "observation",
+    "estimationType": "observed",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.998,
+      1.002
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 1.0,
+    "demographic": "all",
+    "maxOf": null,
+    "ratePrimary": false,
+    "explanation": "Observed monthly mean CO₂ concentration (parts per million) measured at NOAA's Mauna Loa Observatory. Static observation updated monthly — not extrapolated live.",
+    "durationSec": 1,
+    "unit": "ppm",
+    "sources": [
+      {
+        "title": "NOAA GML Mauna Loa monthly mean atmospheric CO2",
+        "url": "https://gml.noaa.gov/ccgg/trends/",
+        "year": "2026",
+        "license": "Public Domain (US Government)"
+      }
+    ],
+    "formula": "latest NOAA Mauna Loa monthly mean observation (ppm)",
+    "estimate": false
+  },
+  {
+    "id": "co2-emissions",
+    "label": "Fossil CO₂ emissions",
+    "group": "planet",
+    "scope": "global",
+    "kind": "event",
+    "displayMode": "rate-only",
+    "estimationType": "extrapolated",
+    "confidence": "A",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.95,
+      1.05
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 1.0,
+    "demographic": "all",
+    "maxOf": null,
+    "ratePrimary": true,
+    "explanation": "Global Carbon Budget 2024 fossil CO₂ emissions (~37.4 GtCO₂/year, ≈1,185 tonnes/s). Extrapolated uniformly from 00:00 UTC as a global indicator (not disaggregated by country).",
+    "durationSec": 1,
+    "unit": "tonnes CO₂",
+    "sources": [
+      {
+        "title": "Global Carbon Budget 2024 (Friedlingstein et al., ESSD)",
+        "url": "https://globalcarbonbudget.org/",
+        "year": "2024",
+        "license": "CC BY 4.0"
+      }
+    ],
+    "formula": "global rate/s (from indicators.json) x elapsed UTC seconds today",
+    "estimate": true
+  },
+  {
+    "id": "lightning",
+    "label": "Lightning flashes",
+    "group": "planet",
+    "scope": "global",
+    "kind": "event",
+    "displayMode": "rate-only",
+    "estimationType": "modelled",
+    "confidence": "B",
+    "exploratory": false,
+    "uncertaintyRange": [
+      0.75,
+      1.3
+    ],
+    "weekendScale": 1.0,
+    "covariate": null,
+    "headline": false,
+    "nPerDay": 1.0,
+    "demographic": "all",
+    "maxOf": null,
+    "ratePrimary": true,
+    "explanation": "NASA LIS/OTD satellite climatology reports a long-term global mean of ~44 lightning flashes/second (~1.4 billion/year). Actual flash rates vary substantially with season and tropical afternoon convection.",
+    "durationSec": 1,
+    "unit": "flashes",
+    "sources": [
+      {
+        "title": "NASA LIS/OTD Satellite Lightning Climatology",
+        "url": "https://ghrc.nsstc.nasa.gov/lightning/",
+        "year": "2014",
+        "license": "Public Domain (NASA)"
+      }
+    ],
+    "formula": "global rate/s (from indicators.json) x elapsed UTC seconds today",
     "estimate": true
   }
 ]
