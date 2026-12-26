@@ -3,21 +3,29 @@ import { createModel, type ModelData } from "./model";
 import regions from "../../public/data/regions.json";
 import activities from "../../public/data/activities.json";
 import curves from "../../public/data/curves.json";
+import countryRates from "../../public/data/country_rates.json";
+import indicators from "../../public/data/indicators.json";
+import meta from "../../public/data/meta.json";
 
 describe("performance budget", () => {
-  it("a full tick over all regions x activities stays well under 100 ms", () => {
+  it("single-pass tickPair over all cleaned regions x activities stays well under 50 ms", () => {
     const m = createModel({
       regions: regions as ModelData["regions"],
       activities: activities as ModelData["activities"],
       curves: curves as ModelData["curves"],
+      countryRates: countryRates as ModelData["countryRates"],
+      indicators: indicators as ModelData["indicators"],
+      meta: meta as ModelData["meta"],
     });
     const n = 50;
     const t0 = performance.now();
     for (let i = 0; i < n; i++) {
-      m.tick(new Date(Date.now() + i * 1000), i % 2 === 0 ? "USA" : null);
+      m.tickPair(new Date(Date.now() + i * 1000), i % 2 === 0 ? "USA" : null);
     }
     const avg = (performance.now() - t0) / n;
-    console.log(`avg tick with full dataset: ${avg.toFixed(2)} ms over ${n} ticks`);
-    expect(avg).toBeLessThan(100);
+    console.log(
+      `avg tickPair with full cleaned dataset (${regions.length} regions): ${avg.toFixed(2)} ms over ${n} ticks`,
+    );
+    expect(avg).toBeLessThan(50);
   });
 });

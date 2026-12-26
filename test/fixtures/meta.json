@@ -1,5 +1,11 @@
 {
   "populationYear": 2026,
-  "worldPopulation": 531903233,
-  "regions": 109
+  "worldPopulation": 531903230,
+  "regions": 71,
+  "countries": 6,
+  "populationBaseline": "JRC GHSL E2020 (R2023A, 30ss) raster scaled per country to UN WPP 2024 Medium (2026 projection)",
+  "countryPolygons": "Natural Earth 50m (commit 9380cca)",
+  "timezonePolygons": "timezone-boundary-builder 2024a filtered to IANA zone.tab/zone1970.tab",
+  "sliversMerged": 33,
+  "adultPopFallbacks": {}
 }

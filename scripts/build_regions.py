@@ -1,4 +1,4 @@
-"""Build regions.json (country x timezone) and bands.json (1-degree longitude bands) from pinned public datasets."""
+"""Build regions.json (country x timezone) and meta.json from pinned public datasets."""
 
 import argparse
 import csv
@@ -16,6 +16,8 @@ from rasterio.features import rasterize
 from rasterio.windows import Window
 from shapely.geometry import MultiPolygon, Polygon, shape
 from shapely.strtree import STRtree
+
+from clean_regions import clean_regions
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -302,52 +304,44 @@ def main():
             }
         )
 
-    bands = []
-    for b in range(360):
-        bands.append({"band": b, "lonMin": b - 180, "pop": 0, "regions": [], "latMin": 90, "latMax": -90})
-    for r in out_regions:
-        b = int(np.floor(r["lon"])) + 180
-        b = min(359, max(0, b))
-        bands[b]["pop"] += r["pop"]
-        bands[b]["regions"].append(f"{r['iso3']}|{r['tzid']}")
-        if r["pop"] > 0:
-            bands[b]["latMin"] = min(bands[b]["latMin"], max(-85, r["lat"] - 2))
-            bands[b]["latMax"] = max(bands[b]["latMax"], min(85, r["lat"] + 2))
-
-    for b in bands:
-        if b["latMin"] > b["latMax"]:
-            b["latMin"], b["latMax"] = -85, 85
+    cr_path = Path(args.out_dir) / "country_rates.json"
+    country_rates = json.load(open(cr_path, encoding="utf-8")) if cr_path.exists() else None
+    out_regions, stats = clean_regions(out_regions, country_rates=country_rates)
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     meta = {
         "populationYear": year,
-        "worldPopulation": int(round(sum(r["pop"] for r in regions))),
-        "regions": len(regions),
+        "worldPopulation": stats["worldPopulation"],
+        "regions": stats["outputRegions"],
+        "countries": stats["countries"],
+        "populationBaseline": (
+            f"JRC GHSL E2020 (R2023A, 30ss) raster scaled per country to UN WPP 2024 Medium ({year} projection)"
+        ),
+        "countryPolygons": "Natural Earth 50m (commit 9380cca)",
+        "timezonePolygons": "timezone-boundary-builder 2024a filtered to IANA zone.tab/zone1970.tab",
+        "sliversMerged": stats["sliversMerged"],
+        "adultPopFallbacks": stats["adultPopFallbacks"],
     }
     meta_dir = ROOT / "test" / "fixtures" if args.fixture else out_dir
     meta_dir.mkdir(parents=True, exist_ok=True)
-    with open(meta_dir / "meta.json", "w") as f:
-        json.dump(meta, f, indent=2)
+    with open(meta_dir / "meta.json", "w", encoding="utf-8") as f:
+        json.dump(meta, f, indent=2, ensure_ascii=False)
         f.write("\n")
     print(f"population scaled to UN WPP {year} for {scaled} countries; world pop {meta['worldPopulation']:,}")
     if args.fixture:
         fixture_dir = ROOT / "test" / "fixtures"
         fixture_dir.mkdir(parents=True, exist_ok=True)
         regions_file = fixture_dir / "regions.sample.json"
-        bands_file = fixture_dir / "bands.sample.json"
     else:
         regions_file = out_dir / "regions.json"
-        bands_file = out_dir / "bands.json"
 
-    with open(regions_file, "w") as f:
-        json.dump(out_regions, f, separators=(",", ":"))
-    with open(bands_file, "w") as f:
-        json.dump(bands, f, separators=(",", ":"))
+    with open(regions_file, "w", encoding="utf-8") as f:
+        json.dump(out_regions, f, separators=(",", ":"), ensure_ascii=False)
+        f.write("\n")
 
     total = sum(r["pop"] for r in out_regions)
     print(f"wrote {regions_file} ({regions_file.stat().st_size / 1e3:.1f} KB, {len(out_regions)} regions, total pop {total:,.0f})")
-    print(f"wrote {bands_file} ({bands_file.stat().st_size / 1e3:.1f} KB, {len(bands)} bands)")
 
 
 if __name__ == "__main__":

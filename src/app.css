@@ -2,28 +2,44 @@
   color-scheme: dark;
   --bg: #0b0f14;
   --fg: #e6edf3;
-  --muted: #8b98a5;
+  --muted: #93a1b0;
   --accent: #4cc2ff;
+  --accent-ink: #07131c;
+  --accent-warm: #f59e0b;
   --card-bg: #111826;
-  --border: #223041;
-  --hover-bg: #1a2433;
-  --popover-bg: #0b0f14;
-  --map-country-fill: #16202e;
-  --map-country-border: #3a4a5f;
+  --border: #243245;
+  --hover-bg: #192434;
+  --popover-bg: #0d1420;
+  --map-ocean: #0d1522;
+  --map-graticule: rgba(148, 163, 184, 0.14);
+  --map-country-border: #314258;
+  --map-nodata: #18212f;
+  --map-night: rgba(4, 8, 16, 0.36);
+  --conf-a: #34d399;
+  --conf-b: #60a5fa;
+  --conf-c: #fbbf24;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #ffffff;
-  --fg: #16202e;
-  --muted: #5a6a7a;
+  --bg: #f8fafc;
+  --fg: #0f172a;
+  --muted: #475569;
   --accent: #0369a1;
-  --card-bg: #f1f5f9;
+  --accent-ink: #ffffff;
+  --accent-warm: #b45309;
+  --card-bg: #ffffff;
   --border: #cbd5e1;
   --hover-bg: #e2e8f0;
   --popover-bg: #ffffff;
-  --map-country-fill: #e2e8f0;
+  --map-ocean: #eff6ff;
+  --map-graticule: rgba(71, 85, 105, 0.16);
   --map-country-border: #94a3b8;
+  --map-nodata: #e2e8f0;
+  --map-night: rgba(15, 23, 42, 0.2);
+  --conf-a: #047857;
+  --conf-b: #1d4ed8;
+  --conf-c: #b45309;
 }
 
 * {
@@ -39,12 +55,13 @@ body {
     -apple-system,
     "Segoe UI",
     sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
-  max-width: 72rem;
+  max-width: 82rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.15rem 1rem 2rem;
 }
 
 .muted {

@@ -1,8 +1,8 @@
 # theworldnow
 
-Real-time, population-weighted counters of what people around the world are doing right now — sleeping, peeing, eating, having sex, googling, being born, dying, and more. Planned from the idea in `bjeil/notes:docs/ideas/theworldnow.md`.
+Interactive, population-weighted estimates of what people around the world are doing right now — sleeping, eating, working, actively online, flying, being born, dying, in daylight, and more — modelled per country and IANA time zone.
 
-**Static, local-first: no backend. All computation happens in the browser.** Data is prebuilt as static JSON and hosted alongside the app.
+**Static, local-first: no backend, no tracking. All computation happens in your browser.** Data is prebuilt as static JSON and hosted alongside the app.
 
 ## Run
 
@@ -11,7 +11,7 @@ npm ci
 npm run dev        # local dev server
 npm run build      # static build -> dist/
 npm run preview    # preview the production build
-npm test           # vitest unit tests
+npm test           # vitest unit & component tests
 npm run check      # svelte-check + types
 npm run lint       # eslint
 npm run format     # prettier --check
@@ -19,53 +19,28 @@ npm run format     # prettier --check
 
 ## Data
 
-Static datasets live in `public/data/` and are built by the scripts in `scripts/` (Python, see `scripts/README.md`):
+Static datasets live in `public/data/` and are built by the scripts in `scripts/` (see `scripts/README.md`):
 
-- `regions.json` — one region per (country × IANA timezone) with population, 15+ male/female population, and centroid (`scripts/build_regions.py`, issue #1)
-- `activities.json` — counter catalog: rate, duration, demographic, sources, formula (issue #2)
-- `curves.json` — per-country 24×7 weekday/weekend day curves (issue #3)
-- `bands.json` — 360 one-degree longitude bands for the map (issue #1)
+- `regions.json` & `meta.json` — 445 cleaned `(country × IANA timezone)` regions across 240 countries, with GHSL/UN WPP provenance and explicit 15+ adult fallbacks
+- `country_rates.json` — sourced per-country CBR, CDR, internet penetration, employment ratio, and ages 0–14 share (World Bank WDI API, CC BY 4.0)
+- `indicators.json` — global Planet indicators (`atmospheric-co2` from NOAA Mauna Loa, `co2-emissions` from Global Carbon Budget 2024, `lightning` from NASA LIS/OTD)
+- `activities.json` — 48 audited counters with confidence grades, uncertainty ranges, covariates, explanations, and sourced citations
+- `curves.json` & `curves_meta.json` — 24-point weekday/weekend daily curves with 26 survey-calibrated country profiles
 
-Rebuild all data with:
+Validate all datasets with:
 
 ```bash
-pip install -r scripts/requirements.txt
-python scripts/build_regions.py
-python scripts/build_curves.py
+python3 -m unittest discover -s scripts -p "test_*.py"
 ```
 
 ## Architecture
 
-```
-scripts/ (Python, one-time)          browser (runtime, every 100 ms)
-  raw sources -> public/data/*.json    fetch JSON once -> model.tick(utc, country?)
-  regions / bands / activities /       -> per-activity rate (λ), stock ("right now"),
-  curves                                so-far-today, per-country breakdown
-                                       -> counter grid, country filter, map
-```
-
-Model: `λ_A,r(t) = pop_r × n_A × f_A(local_time_r, weekday_r) / 86400` per region `r = (country, tzid)`, summed per activity; stock `S_A = λ_A × duration_A` (Little's law). Local time comes from `Intl.DateTimeFormat` with the region's IANA `tzid`, so DST, weekends and multi-timezone countries (USA, Russia, France, ...) are handled automatically. Everything is an **estimate, not a measurement** — every counter links to its source and formula (see `docs/methodology.md`, issue #10).
-
-## Tech decisions
-
-- Svelte 5 + Vite + TypeScript, hand-written CSS, no UI framework (same pattern as `bjeil/notes:docs/ideas/okonomi.md`)
-- Map: Leaflet + `world-atlas` TopoJSON country polygons (issue #8)
-- Tests: vitest for the app, `unittest` for the data pipeline
-- CI: `.github/workflows/ci.yml`; deploy: GitHub Pages via `.github/workflows/deploy.yml`
-- Domain candidates (checked when the idea was written): `theworldnow.net` / `.live` / `.world` available; `.com` taken
-
-## Deploy
-
-Pushes to `main` build and deploy to GitHub Pages (`.github/workflows/deploy.yml`). One-time setup: repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+- **Svelte 5 + Vite + TypeScript**, hand-written CSS with dark/light themes, no UI framework
+- **Model (`src/lib/model.ts` + `src/lib/solar.ts`)**: runs in a Web Worker at 1 Hz with cached timezone offsets, continuous cross-midnight interpolation, exact trapezoidal & DST integration, awake/sleep consistency, and NOAA solar daylight
+- **Map (`src/components/WorldMap.svelte`)**: lazy-loaded `d3-geo` Natural Earth choropleth joined by ISO 3166 numeric codes, toggleable day/night terminator, per-capita vs absolute scale, UTC time scrubber, small-country markers, and an accessible sortable country table
+- **UI**: sticky header with live world population, headline KPI strip, keyboard-accessible category tabs, counter search, non-obscuring detail panel with 24h sparklines, and shareable URL hash state
+- **CI**: `.github/workflows/ci.yml` (`lint`, `format`, `check`, `test`, `build`, Python dataset validation)
 
 ## Methodology & transparency
 
-Every counter is an **estimate, not a measurement**: each card links to its formula and sources, and
-`docs/methodology.md` documents the full model (region = country × IANA time zone,
-`λ = pop × nPerDay × dayCurve(localTime, weekday) / 86400`, stock via Little's law). Open questions
-from the idea (stock vs rate as main view, Ramadan/seasonality in curves, taste boundary, per-country
-sex-rate uncertainty, per-timezone breakdown) are tracked there and in issue #10.
-
-## Issues
-
-The work is tracked as issues #1–#10 (see the issue tracker).
+Every regional counter is an **estimate, not a live measurement**, while observed indicators (like Mauna Loa CO₂) show their observation date explicitly. See [`docs/methodology.md`](docs/methodology.md) and [`docs/performance.md`](docs/performance.md) for equations, sources, caveats, and licenses.
