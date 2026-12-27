@@ -1,4 +1,5 @@
 import { get, writable } from "svelte/store";
+import { ADULT_STORAGE_KEY } from "./contentPolicy";
 import { createModel, loadModelData, type Model, type ModelData, type TickResult } from "./model";
 
 export const modelData = writable<ModelData | null>(null);
@@ -10,6 +11,21 @@ export const selectedActivity = writable<string>("sleeping");
 export const activeTab = writable<string>("overview");
 /** Simulated UTC timestamp in ms when using the time explorer scrubber, or null for Live. */
 export const simulatedUtc = writable<number | null>(null);
+
+function initialShowAdult(): boolean {
+  if (typeof localStorage !== "undefined") {
+    return localStorage.getItem(ADULT_STORAGE_KEY) === "true";
+  }
+  return false;
+}
+
+export const showAdultContent = writable<boolean>(initialShowAdult());
+
+showAdultContent.subscribe((enabled) => {
+  if (typeof localStorage !== "undefined") {
+    localStorage.setItem(ADULT_STORAGE_KEY, enabled ? "true" : "false");
+  }
+});
 
 export type Theme = "dark" | "light";
 

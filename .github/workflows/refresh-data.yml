@@ -1,0 +1,109 @@
+name: Refresh data
+
+on:
+  schedule:
+    # Monthly on the 10th at 06:00 UTC, after NOAA Mauna Loa publishes the prior month's mean
+    - cron: "0 6 10 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Refresh NOAA indicators and World Bank country rates
+        run: |
+          python3 scripts/build_indicators.py
+          python3 scripts/build_country_rates.py --fixture
+          # Note: clean_regions.py consumes country_rates.json for 15+ adult fallbacks on
+          # unmeasured territories, but existing public/data/regions.json already has those
+          # values populated. Re-run clean_regions.py only when rebuilding from raw rasters.
+
+      - name: Check for dataset changes
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain -- public/data/ test/fixtures/)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Validate datasets
+        if: steps.diff.outputs.changed == 'true'
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
+
+      - uses: actions/setup-node@v4
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Verify app tests and build
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Open or update pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          BRANCH="chore/refresh-data"
+          git checkout -B "$BRANCH"
+          git add public/data/ test/fixtures/
+          DIFF_STAT="$(git diff --cached --stat)"
+          CO2_SUMMARY="$(python3 -c 'import json; d=json.load(open("public/data/indicators.json"))["indicators"]["atmospheric-co2"]; print(str(d["value"]) + " ppm (" + str(d["observedDate"]) + ")")')"
+          WORLD_SUMMARY="$(python3 -c 'import json; print(json.load(open("public/data/country_rates.json"))["world"])')"
+
+          git commit -m "Refresh NOAA indicators and World Bank country rates"
+          git push --force-with-lease origin "$BRANCH"
+
+          BODY="$(cat <<EOF
+          Automated scheduled refresh of static open datasets (keeps the site fully static).
+
+          ## Summary
+          - **NOAA Mauna Loa CO₂:** \`${CO2_SUMMARY}\` (Public Domain)
+          - **World Bank WDI world defaults:** \`${WORLD_SUMMARY}\` (CC BY 4.0)
+
+          ## Changed files
+          \`\`\`
+          ${DIFF_STAT}
+          \`\`\`
+
+          ## Validation
+          - \`python3 -m unittest discover -s scripts -p "test_*.py"\`
+          - \`npm test\`
+          - \`npm run build\`
+
+          *Note:* \`scripts/clean_regions.py\` uses \`country_rates.json\` for 15+ adult fallbacks during full raster rebuilds; existing \`public/data/regions.json\` is already populated and unchanged by this workflow.
+          EOF
+          )"
+
+          EXISTING_PR="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --body "$BODY"
+          else
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "Refresh NOAA indicators and World Bank country rates" \
+              --body "$BODY"
+          fi

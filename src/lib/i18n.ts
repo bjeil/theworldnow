@@ -52,6 +52,12 @@ export const en = {
   globalScopeNotice:
     "This indicator is reported at global scale only and is not disaggregated by country.",
   privacyFooter: "Runs locally in your browser · No tracking · Static open data",
+  adultHiddenNote:
+    "3 adult (18+) intimacy counters are hidden by default to keep this page and shared links suitable for schools and workplaces.",
+  showAdultBtn: "Show 18+ counters",
+  adultShownNote:
+    "Showing 18+ intimacy counters. They remain excluded from share links by default.",
+  hideAdultBtn: "Hide 18+ counters",
   confidenceLabels: {
     A: "Official / physical",
     B: "Survey-based",

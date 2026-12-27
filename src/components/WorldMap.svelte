@@ -5,6 +5,7 @@
   import type { Feature, FeatureCollection, Geometry } from "geojson";
   import { feature } from "topojson-client";
   import type { Topology } from "topojson-specification";
+  import countries50mUrl from "world-atlas/countries-50m.json?url";
   import { SMALL_MARKER_ISO3, featureToIso3, scaleValue, sequentialColor } from "../lib/geoJoin";
   import { fmtBig, fmtLocalTime, fmtPct, fmtRate, fmtUtcTime } from "../lib/format";
   import { en } from "../lib/i18n";
@@ -61,8 +62,9 @@
     spherePath = pathGen({ type: "Sphere" }) ?? "";
     graticulePath = pathGen(geoGraticule10()) ?? "";
     try {
-      const mod = await import("world-atlas/countries-50m.json");
-      const topo = mod.default as unknown as Topology;
+      const resp = await fetch(countries50mUrl);
+      if (!resp.ok) throw new Error(`Failed to load map geometry (HTTP ${resp.status})`);
+      const topo = (await resp.json()) as Topology;
       const fc = feature(
         topo,
         topo.objects.countries as Parameters<typeof feature>[1],

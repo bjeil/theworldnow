@@ -1,3 +1,5 @@
+import { isAdultActivity } from "./contentPolicy";
+
 export interface UrlState {
   tab: string | null;
   activity: string | null;
@@ -15,10 +17,13 @@ export function parseHashState(hash: string): UrlState {
   return { tab, activity, country };
 }
 
-export function formatHashState(state: UrlState): string {
+export function formatHashState(state: UrlState, options?: { includeAdult?: boolean }): string {
   const params = new URLSearchParams();
   if (state.tab && state.tab !== "overview") params.set("tab", state.tab);
-  if (state.activity && state.activity !== "sleeping") params.set("activity", state.activity);
+  const omitAdult = !options?.includeAdult && isAdultActivity(state.activity);
+  if (state.activity && state.activity !== "sleeping" && !omitAdult) {
+    params.set("activity", state.activity);
+  }
   if (state.country) params.set("country", state.country);
   const str = params.toString();
   return str ? `#${str}` : "";
