@@ -8,6 +8,7 @@ import countryRates from "../test/fixtures/country_rates.sample.json";
 import meta from "../test/fixtures/meta.json";
 import activities from "../public/data/activities.json";
 import indicators from "../public/data/indicators.json";
+import atlas from "world-atlas/countries-50m.json";
 
 describe("App UI", () => {
   beforeEach(() => {
@@ -18,12 +19,13 @@ describe("App UI", () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (url: string) => {
-        if (url.includes("regions.json")) return { json: async () => regions };
-        if (url.includes("activities.json")) return { json: async () => activities };
-        if (url.includes("curves.json")) return { json: async () => curves };
-        if (url.includes("country_rates.json")) return { json: async () => countryRates };
-        if (url.includes("indicators.json")) return { json: async () => indicators };
-        if (url.includes("meta.json")) return { json: async () => meta };
+        if (url.includes("regions.json")) return { ok: true, json: async () => regions };
+        if (url.includes("activities.json")) return { ok: true, json: async () => activities };
+        if (url.includes("curves.json")) return { ok: true, json: async () => curves };
+        if (url.includes("country_rates.json")) return { ok: true, json: async () => countryRates };
+        if (url.includes("indicators.json")) return { ok: true, json: async () => indicators };
+        if (url.includes("meta.json")) return { ok: true, json: async () => meta };
+        if (url.includes("countries-50m")) return { ok: true, json: async () => atlas };
         throw new Error(`Unexpected fetch: ${url}`);
       }),
     );
@@ -72,5 +74,38 @@ describe("App UI", () => {
     const norwayBtn = await screen.findByRole("button", { name: /Norway \(NOR\)/i });
     await fireEvent.click(norwayBtn);
     expect(await screen.findByText("Right now in Norway")).toBeTruthy();
+  });
+
+  it("hides 18+ intimacy counters by default and toggles them cleanly", async () => {
+    render(App);
+    await screen.findByRole("tab", { name: /Overview/i });
+
+    // Searching "Having sex" yields no match while 18+ is off
+    const searchInput = screen.getByPlaceholderText("Find a counter…");
+    await fireEvent.input(searchInput, { target: { value: "Having sex" } });
+    expect(await screen.findByText("No match")).toBeTruthy();
+
+    // Intimacy & feelings tab shows Kissing/Hugging + opt-in button, hides Having sex
+    const intimacyTab = screen.getByRole("tab", { name: /Intimacy & feelings/i });
+    await fireEvent.click(intimacyTab);
+    expect(await screen.findByRole("button", { name: /Kissing/i })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Hugging/i })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Having sex/i })).toBeNull();
+
+    // Opting in reveals Having sex (participants)
+    const showBtn = screen.getByRole("button", { name: /Show 18\+ counters/i });
+    await fireEvent.click(showBtn);
+    const sexCard = await screen.findByRole("button", { name: /Having sex \(participants\)/i });
+    await fireEvent.click(sexCard);
+    expect(
+      screen.getByRole("complementary", { name: /Details for Having sex \(participants\)/i }),
+    ).toBeTruthy();
+    expect(window.location.hash).not.toContain("activity=sex");
+
+    // Opting out hides it again and resets detail panel away from it
+    const hideBtn = screen.getByRole("button", { name: /Hide 18\+ counters/i });
+    await fireEvent.click(hideBtn);
+    expect(screen.queryByRole("button", { name: /Having sex/i })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: /Details for Having sex/i })).toBeNull();
   });
 });

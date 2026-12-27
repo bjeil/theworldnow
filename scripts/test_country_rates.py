@@ -55,6 +55,20 @@ class TestCountryRatesAndValidation(unittest.TestCase):
         self.assertGreater(ind["lightning"]["value"], 20)
         self.assertLess(ind["lightning"]["value"], 100)
 
+    def test_idempotency_helper_ignores_generated_at(self):
+        import sys
+
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from build_country_rates import payload_equal_ignoring_generated_at as cr_eq
+        from build_indicators import payload_equal_ignoring_generated_at as ind_eq
+
+        a = {"meta": {"generatedAt": "2026-01-01T00:00:00Z", "source": "x"}, "data": {"v": 1}}
+        b = {"meta": {"generatedAt": "2026-02-01T00:00:00Z", "source": "x"}, "data": {"v": 1}}
+        c = {"meta": {"generatedAt": "2026-02-01T00:00:00Z", "source": "x"}, "data": {"v": 2}}
+        for eq in (cr_eq, ind_eq):
+            self.assertTrue(eq(a, b))
+            self.assertFalse(eq(a, c))
+
 
 if __name__ == "__main__":
     unittest.main()

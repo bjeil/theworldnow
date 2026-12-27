@@ -6,6 +6,7 @@
   import DetailPanel from "./components/DetailPanel.svelte";
   import Icon from "./components/Icon.svelte";
   import Methodology from "./components/Methodology.svelte";
+  import { isAdultActivity } from "./lib/contentPolicy";
   import { fmtBig, fmtLocalTime, fmtRate } from "./lib/format";
   import { en } from "./lib/i18n";
   import {
@@ -13,6 +14,7 @@
     model,
     selectedActivity,
     selectedIso3,
+    showAdultContent,
     simulatedUtc,
     start,
     stop,
@@ -33,7 +35,11 @@
   onMount(() => {
     const initial = parseHashState(window.location.hash);
     if (initial.tab) activeTab.set(initial.tab);
-    if (initial.activity) selectedActivity.set(initial.activity);
+    if (initial.activity) {
+      selectedActivity.set(
+        isAdultActivity(initial.activity) && !$showAdultContent ? "sleeping" : initial.activity,
+      );
+    }
     if (initial.country) selectedIso3.set(initial.country);
     hashHydrated = true;
 
@@ -46,7 +52,11 @@
     const onHashChange = () => {
       const next = parseHashState(window.location.hash);
       if (next.tab) activeTab.set(next.tab);
-      if (next.activity) selectedActivity.set(next.activity);
+      if (next.activity) {
+        selectedActivity.set(
+          isAdultActivity(next.activity) && !$showAdultContent ? "sleeping" : next.activity,
+        );
+      }
       selectedIso3.set(next.country);
     };
     window.addEventListener("hashchange", onHashChange);
@@ -89,27 +99,31 @@
   let visibleActivities = $derived.by(() => {
     if (!$model) return [];
     const q = searchQuery.trim().toLowerCase();
+    const allowed = (id: string) => $showAdultContent || !isAdultActivity(id);
     if (q) {
       return $model.activities.filter(
         (a) =>
-          a.label.toLowerCase().includes(q) ||
-          a.group.toLowerCase().includes(q) ||
-          a.id.toLowerCase().includes(q) ||
-          (a.explanation ?? "").toLowerCase().includes(q),
+          allowed(a.id) &&
+          (a.label.toLowerCase().includes(q) ||
+            a.group.toLowerCase().includes(q) ||
+            a.id.toLowerCase().includes(q) ||
+            (a.explanation ?? "").toLowerCase().includes(q)),
       );
     }
     if ($activeTab === "overview") {
-      return $model.activities.filter((a) => a.headline);
+      return $model.activities.filter((a) => a.headline && allowed(a.id));
     }
-    return $model.activities.filter((a) => a.group === $activeTab);
+    return $model.activities.filter((a) => a.group === $activeTab && allowed(a.id));
   });
 
-  let activeActivityObj = $derived(
-    $model?.activities.find((a) => a.id === $selectedActivity) ??
-      $model?.activities.find((a) => a.id === "sleeping") ??
-      $model?.activities[0] ??
-      null,
-  );
+  let activeActivityObj = $derived.by(() => {
+    const fallback =
+      $model?.activities.find((a) => a.id === "sleeping") ?? $model?.activities[0] ?? null;
+    if (!$showAdultContent && isAdultActivity($selectedActivity)) {
+      return fallback;
+    }
+    return $model?.activities.find((a) => a.id === $selectedActivity) ?? fallback;
+  });
 
   let selectedCountryName = $derived(
     $selectedIso3
@@ -179,6 +193,14 @@
     searchQuery = "";
     const title = tabs.find((t) => t.id === id)?.title ?? id;
     liveAnnouncement = `Showing ${title}`;
+  }
+
+  function setAdultContent(enabled: boolean) {
+    showAdultContent.set(enabled);
+    if (!enabled && isAdultActivity($selectedActivity)) {
+      selectedActivity.set("sleeping");
+    }
+    liveAnnouncement = enabled ? "18+ intimacy counters shown" : "18+ intimacy counters hidden";
   }
 
   function onTabKeyDown(e: KeyboardEvent, idx: number) {
@@ -374,6 +396,18 @@
       aria-labelledby="tab-{$activeTab}"
       class="counters-section"
     >
+      {#if $activeTab === "sex" && !searchQuery.trim()}
+        <div class="content-gate" role="region" aria-label="Adult content preference">
+          <p>{$showAdultContent ? d.adultShownNote : d.adultHiddenNote}</p>
+          <button
+            type="button"
+            class="gate-btn"
+            onclick={() => setAdultContent(!$showAdultContent)}
+          >
+            {$showAdultContent ? d.hideAdultBtn : d.showAdultBtn}
+          </button>
+        </div>
+      {/if}
       {#if visibleActivities.length === 0}
         <p class="muted empty-state">{d.noMatch}</p>
       {:else}
@@ -624,6 +658,44 @@
     font-size: 0.82rem;
     width: 100%;
     outline: none;
+  }
+
+  .content-gate {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.85rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: 0.65rem;
+    background: var(--card-bg);
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .content-gate p {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .gate-btn {
+    padding: 0.36rem 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .gate-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
   }
 
   .grid {

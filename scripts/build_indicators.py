@@ -62,6 +62,18 @@ def fetch_noaa_mlo_latest(timeout: int = 30) -> dict[str, Any]:
     }
 
 
+def payload_equal_ignoring_generated_at(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    def strip(obj: dict[str, Any]) -> dict[str, Any]:
+        out = dict(obj)
+        if isinstance(out.get("meta"), dict):
+            meta = dict(out["meta"])
+            meta.pop("generatedAt", None)
+            out["meta"] = meta
+        return out
+
+    return strip(a) == strip(b)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", default=str(ROOT / "public" / "data" / "indicators.json"))
@@ -127,6 +139,10 @@ def main() -> int:
             },
         },
     }
+
+    if existing and payload_equal_ignoring_generated_at(existing, payload):
+        print(f"unchanged {out_path} (keeping existing generatedAt)")
+        return 0
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:

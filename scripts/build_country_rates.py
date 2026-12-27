@@ -201,6 +201,34 @@ def build_payload(
     }
 
 
+def payload_equal_ignoring_generated_at(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    def strip(obj: dict[str, Any]) -> dict[str, Any]:
+        out = dict(obj)
+        if isinstance(out.get("meta"), dict):
+            meta = dict(out["meta"])
+            meta.pop("generatedAt", None)
+            out["meta"] = meta
+        return out
+
+    return strip(a) == strip(b)
+
+
+def write_json_if_changed(path: Path, payload: dict[str, Any], *, indent: int | None = None) -> bool:
+    if path.exists():
+        with open(path, encoding="utf-8") as f:
+            existing = json.load(f)
+        if payload_equal_ignoring_generated_at(existing, payload):
+            return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        if indent is None:
+            json.dump(payload, f, separators=(",", ":"), ensure_ascii=False)
+        else:
+            json.dump(payload, f, indent=indent, ensure_ascii=False)
+        f.write("\n")
+    return True
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--regions", default=str(ROOT / "public" / "data" / "regions.json"))
@@ -230,20 +258,19 @@ def main() -> int:
 
     payload = build_payload(isos, series, world)
     out_path = Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, separators=(",", ":"), ensure_ascii=False)
-        f.write("\n")
-    print(f"wrote {out_path} ({len(payload['countries'])} countries, {out_path.stat().st_size / 1e3:.1f} KB)")
+    if write_json_if_changed(out_path, payload, indent=None):
+        print(f"wrote {out_path} ({len(payload['countries'])} countries, {out_path.stat().st_size / 1e3:.1f} KB)")
+    else:
+        print(f"unchanged {out_path} (keeping existing generatedAt)")
     print(f"world defaults: {world}")
 
     if args.fixture:
         fixture_payload = build_payload(list(FIXTURE_COUNTRIES), series, world)
         fixture_path = ROOT / "test" / "fixtures" / "country_rates.sample.json"
-        with open(fixture_path, "w", encoding="utf-8") as f:
-            json.dump(fixture_payload, f, indent=2, ensure_ascii=False)
-            f.write("\n")
-        print(f"wrote {fixture_path} ({len(fixture_payload['countries'])} countries)")
+        if write_json_if_changed(fixture_path, fixture_payload, indent=2):
+            print(f"wrote {fixture_path} ({len(fixture_payload['countries'])} countries)")
+        else:
+            print(f"unchanged {fixture_path} (keeping existing generatedAt)")
 
     return 0
 

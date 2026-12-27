@@ -39,7 +39,7 @@ stock_A,r(t) =
 
 ### Activity definitions & containment
 
-- **Intimacy:** `sex` explicitly counts adult (15+) **person-participations** (half as many dyadic encounters) with session duration recalibrated to **19 min** (1,140 s; Corty & Guardiani 2008 / Miller & Byers 2004) rather than IELT (5.4 min). `male-ejaculation` (0.25/day) and `female-orgasm` (0.12/day) include **both partnered and solo** events.
+- **Intimacy:** `sex` explicitly counts adult (15+) **person-participations** (half as many dyadic encounters) with session duration recalibrated to **19 min** (1,140 s; Corty & Guardiani 2008 / Miller & Byers 2004) rather than IELT (5.4 min). `male-ejaculation` (0.25/day) and `female-orgasm` (0.12/day) include **both partnered and solo** events. All three are hidden by default behind an opt-in 18+ toggle and excluded from default share links.
 - **Online:** `online` is recalibrated from 16.3 h/day (whole population) to **6.0 h/day per internet user** (DataReportal 2025 × ITU penetration). Online sub-activities (social media, video, gaming) overlap and are **not** assumed additive.
 - **Containment:** Only justified parent clamps are kept (`dreaming ≤ sleeping`, `peeing/pooping ≤ on-toilet`, `taking-a-bite ≤ eating`, `scrolling-social ≤ online`). `flying`, `on-toilet`, `waking-now`, `going-to-bed`, `sneezing`, `coughing`, and `farting` are no longer clamped to `awake`.
 - **Uncertainty & confidence:** Every counter carries a confidence grade (`A` official/physical, `B` survey-based, `C` exploratory estimate), an indicative uncertainty range, and `exploratory: true` where no authoritative global survey exists.
@@ -68,4 +68,4 @@ The interactive map (`src/components/WorldMap.svelte`) is lazy-loaded and render
 
 ### Refresh policy
 
-All datasets are committed as static JSON in `public/data/`. Re-run `python3 scripts/build_country_rates.py --fixture` and `python3 scripts/build_indicators.py` whenever refreshing World Bank or NOAA Mauna Loa data. Scheduled GitHub Actions refresh can be added later for NOAA CO₂ (Public Domain) and World Bank WDI (CC BY 4.0) if desired.
+All datasets are committed as static JSON in `public/data/`. `.github/workflows/refresh-data.yml` runs monthly (and on `workflow_dispatch`) to execute `python3 scripts/build_indicators.py` and `python3 scripts/build_country_rates.py --fixture`, validate datasets/tests/build, and open a pull request when upstream values change. You can also run those scripts manually anytime.
